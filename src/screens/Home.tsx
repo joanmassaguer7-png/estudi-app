@@ -340,7 +340,9 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
             <span className="sign-title">Repàs diari</span>
             <span className="sign-sub">
               {dailyDone
-                ? `Fet avui. ${WithArticle(mascot)} ja té ${SKIN.treat(mascot).replace(/^(la|el) /, (a) => (a === 'la ' ? 'la seva ' : 'el seu '))}.`
+                ? SKIN.capture
+                  ? `Fet avui. ${SKIN.capture.home(mascot)}`
+                  : `Fet avui. ${WithArticle(mascot)} ja té ${SKIN.treat(mascot).replace(/^(la|el) /, (a) => (a === 'la ' ? 'la seva ' : 'el seu '))}.`
                 : late
                   ? `${WithArticle(mascot)} està ${adj(mascot, 'trist')}: encara no l’has fet.`
                   : crowns.length > 0

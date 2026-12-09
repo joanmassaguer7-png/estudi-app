@@ -1,6 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { SKIN, type Species } from '../skins'
-import { CoffeeTreat, ScrewTreat } from './treats'
+import { CoffeeTreat, Handcuffs, ScrewTreat, Wrists } from './treats'
 import { type Mascot, adj, mascotFace, withArticle, WithArticle } from '../data/mascots'
 import { Modal } from './ui'
 import { useAppSettings } from '../data/hooks'
@@ -12,6 +12,10 @@ import { useAppSettings } from '../data/hooks'
  */
 export function TreatModal({ mascot, days, onClose }: { mascot: Mascot; days: number; onClose: () => void }) {
   const faceRef = useRef<HTMLImageElement>(null)
+  // Amb manilles (SKIN.capture), el blanc són les mans; si no, la cara.
+  const handsRef = useRef<HTMLDivElement>(null)
+  const cap = SKIN.capture
+  const cop = mascot.species === 'robot'
   const biscuitRef = useRef<HTMLButtonElement>(null)
   const start = useRef<{ x: number; y: number } | null>(null)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
@@ -27,15 +31,16 @@ export function TreatModal({ mascot, days, onClose }: { mascot: Mascot; days: nu
 
   /** Porta la galeta fins a la boca i tanca després de l'animació. */
   function feed() {
-    if (eating || !faceRef.current || !biscuitRef.current) return
-    const face = centerOf(faceRef.current)
+    const target = cap ? handsRef.current : faceRef.current
+    if (eating || !target || !biscuitRef.current) return
+    const face = centerOf(target)
     const biscuit = centerOf(biscuitRef.current)
-    // La posició actual ja inclou el desplaçament; hi sumem el que falta fins a la boca.
-    setOffset((o) => ({ x: o.x + face.x - biscuit.x, y: o.y + face.y - biscuit.y + 20 }))
+    // La posició actual ja inclou el desplaçament; hi sumem el que falta fins a la boca (o els canells).
+    setOffset((o) => ({ x: o.x + face.x - biscuit.x, y: o.y + face.y - biscuit.y + (cap ? 0 : 20) }))
     setDragging(false)
     setEating(true)
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    window.setTimeout(onClose, reduce ? 400 : 1700)
+    window.setTimeout(onClose, reduce ? 400 : cap ? 2200 : 1700)
   }
 
   function onPointerDown(e: PointerEvent<HTMLButtonElement>) {
@@ -53,7 +58,7 @@ export function TreatModal({ mascot, days, onClose }: { mascot: Mascot; days: nu
   function onPointerUp() {
     if (!dragging) return
     start.current = null
-    const face = faceRef.current?.getBoundingClientRect()
+    const face = (cap ? handsRef.current : faceRef.current)?.getBoundingClientRect()
     const biscuit = biscuitRef.current ? centerOf(biscuitRef.current) : null
     const margin = 30
     const onFace =
@@ -79,18 +84,28 @@ export function TreatModal({ mascot, days, onClose }: { mascot: Mascot; days: nu
 
   return (
     <Modal onClose={onClose}>
-      <div className={`treat ${eating ? 'eating' : ''}`}>
+      <div className={`treat ${eating ? 'eating' : ''} ${cap ? 'capture' : ''}`}>
         <div className="treat-stage">
           <img
             key={nudge}
             ref={faceRef}
             className={`treat-face ${nudge > 0 && !eating ? 'asking' : ''}`}
-            src={mascotFace(mascot, 'content')}
+            src={mascotFace(mascot, cap && eating && !cop ? 'trist' : 'content')}
             alt={mascot.name}
             width={136}
             height={136}
           />
-          {eating && (
+          {cap && (
+            <div ref={handsRef} className="treat-hands">
+              <Wrists cop={cop} closed={eating} />
+            </div>
+          )}
+          {cap && eating && (
+            <span className="treat-stamp" aria-hidden="true">
+              {cop ? 'De patrulla' : mascot.female ? 'Capturada' : 'Capturat'}
+            </span>
+          )}
+          {eating && !cap && (
             <span className="treat-hearts" aria-hidden="true">
               <span>♥</span>
               <span>♥</span>
@@ -100,11 +115,17 @@ export function TreatModal({ mascot, days, onClose }: { mascot: Mascot; days: nu
         </div>
         <h3>{name ? `Molt bé, ${name}!` : 'Molt bé!'} Ja has fet el repàs d’avui!</h3>
         <p>
-          {eating ? `${WithArticle(mascot)} està molt ${adj(mascot, 'content')}. Fins demà!` : `Dona un premi a ${withArticle(mascot)}.`}
+          {cap
+            ? eating
+              ? cap.done(mascot)
+              : cap.ask(mascot)
+            : eating
+              ? `${WithArticle(mascot)} està molt ${adj(mascot, 'content')}. Fins demà!`
+              : `Dona un premi a ${withArticle(mascot)}.`}
           {!eating && days > 1 && <span className="treat-streak"> Portes {days} dies seguits.</span>}
         </p>
         <p className="treat-hint" aria-hidden={eating}>
-          {eating ? ' ' : `Arrossega ${SKIN.treat(mascot)} fins a la seva cara.`}
+          {eating ? ' ' : cap ? cap.hint(mascot) : `Arrossega ${SKIN.treat(mascot)} fins a la seva cara.`}
         </p>
         <button
           ref={biscuitRef}
@@ -115,9 +136,9 @@ export function TreatModal({ mascot, days, onClose }: { mascot: Mascot; days: nu
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
           onKeyDown={onKeyDown}
-          aria-label={`Donar ${SKIN.treat(mascot)} a ${withArticle(mascot)} i tancar`}
+          aria-label={cap ? cap.label(mascot) : `Donar ${SKIN.treat(mascot)} a ${withArticle(mascot)} i tancar`}
         >
-          <TreatFor species={mascot.species} />
+          {cap ? <Handcuffs /> : <TreatFor species={mascot.species} />}
         </button>
       </div>
     </Modal>

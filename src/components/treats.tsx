@@ -37,3 +37,48 @@ export function BadgeTreat() {
     </svg>
   )
 }
+
+/** Manilles obertes: el «premi» de Codi Secret en acabar el Repàs diari. */
+export function Handcuffs() {
+  return (
+    <svg className="biscuit" viewBox="0 0 240 90" aria-hidden="true">
+      <g fill="none" strokeLinecap="round">
+        <path d="M112 45h16" stroke="#7d8798" strokeWidth="5" strokeDasharray="5 3" />
+        <path d="M108 30a24 24 0 1 0 2 28" stroke="#c4ccd8" strokeWidth="9" />
+        <path d="M132 30a24 24 0 1 1-2 28" stroke="#c4ccd8" strokeWidth="9" />
+        <path d="M108 30a24 24 0 1 0 2 28M132 30a24 24 0 1 1-2 28" stroke="#6f7a8c" strokeWidth="2" transform="translate(0 2)" opacity=".5" />
+        <path d="M74 36a18 18 0 0 1 10-12M166 36a18 18 0 0 0-10-12" stroke="#fff" strokeOpacity=".8" strokeWidth="3" />
+      </g>
+      <rect x="99" y="38" width="10" height="14" rx="3" fill="#6f7a8c" />
+      <rect x="131" y="38" width="10" height="14" rx="3" fill="#6f7a8c" />
+    </svg>
+  )
+}
+
+/**
+ * Les mans del personatge, amb els canells junts. Si `closed`, les manilles ja hi són posades.
+ * Els delinqüents porten guants negres; en Poli, mans de robot.
+ */
+export function Wrists({ cop, closed }: { cop: boolean; closed: boolean }) {
+  const sleeve = cop ? '#8090a5' : '#23252e'
+  const hand = cop ? '#9aa8ba' : '#111217'
+  return (
+    <svg className="wrists" viewBox="0 0 160 84" aria-hidden="true">
+      <path d="M18 84l34-42 18 9-26 33z" fill={sleeve} />
+      <path d="M142 84l-34-42-18 9 26 33z" fill={sleeve} />
+      {/* punys tancats, amb el polze cap amunt */}
+      <rect x="45" y="16" width="26" height="24" rx="9" fill={hand} />
+      <rect x="89" y="16" width="26" height="24" rx="9" fill={hand} />
+      <rect x="62" y="10" width="9" height="16" rx="4.5" fill={hand} />
+      <rect x="89" y="10" width="9" height="16" rx="4.5" fill={hand} />
+      <path d="M50 24h12M50 31h12M98 24h12M98 31h12" stroke="#fff" strokeOpacity=".16" strokeWidth="2.5" strokeLinecap="round" />
+      {closed && (
+        <g className="wrists-cuffs" fill="none" strokeLinecap="round">
+          <path d="M71 46h18" stroke="#7d8798" strokeWidth="4" strokeDasharray="4 3" />
+          <ellipse cx="58" cy="45" rx="14" ry="5.5" transform="rotate(-30 58 45)" stroke="#c4ccd8" strokeWidth="6" />
+          <ellipse cx="102" cy="45" rx="14" ry="5.5" transform="rotate(30 102 45)" stroke="#c4ccd8" strokeWidth="6" />
+        </g>
+      )}
+    </svg>
+  )
+}

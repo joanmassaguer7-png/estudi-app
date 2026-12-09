@@ -1,6 +1,10 @@
-import type { Skin } from './types'
+import type { Mascot, Skin } from './types'
 
-/** «Codi Secret»: personatges del barri digital (traficants i un robot policia) i en Gu-Ben, l'agent misteriós, de guia. */
+const cop = (m: Mascot) => m.species === 'robot'
+const a = (m: Mascot) => (m.female ? 'la ' : 'en ') + m.name
+const A = (m: Mascot) => (m.female ? 'La ' : 'En ') + m.name
+
+/** «Codi Secret»: personatges del barri digital (delinqüents i un robot policia) i en Gu-Ben, l'agent misteriós, de guia. */
 export const codiSecret: Skin = {
   id: 'codi-secret',
   appName: 'Codi Secret',
@@ -12,9 +16,9 @@ export const codiSecret: Skin = {
     { id: 'pen', name: 'Pen', species: 'agent', day: 'Dimarts', short: 'Dt', description: 'Traficant amb la gavardina plena de llapis USB' },
     { id: 'canya', name: 'Canya', species: 'agent', female: true, day: 'Dimecres', short: 'Dc', description: 'Pescadora de contrasenyes' },
     { id: 'root', name: 'Root', species: 'agent', day: 'Dijous', short: 'Dj', description: 'Hacker amb caputxa i ulleres plenes de codi' },
-    { id: 'troia', name: 'Troià', species: 'agent', day: 'Divendres', short: 'Dv', description: 'Porta un cavallet de regal… sospitós' },
-    { id: 'cookie', name: 'Cookie', species: 'agent', female: true, day: 'Dissabte', short: 'Ds', description: 'Venedora de galetes que et segueixen' },
-    { id: 'bot', name: 'Bot', species: 'robot', day: 'Diumenge', short: 'Dg', description: 'Robot de botnet amb antifaç' },
+    { id: 'troia', name: 'Troià', species: 'agent', day: 'Divendres', short: 'Dv', description: 'Soldat de Troia: entra amagat dins dels regals' },
+    { id: 'zero', name: 'Zero', species: 'agent', day: 'Dissabte', short: 'Ds', description: 'Ningú no li ha vist mai la cara: ataca les vulnerabilitats de dia zero' },
+    { id: 'bug', name: 'Bug', species: 'agent', day: 'Diumenge', short: 'Dg', description: 'Pres número 404: s’escapa per qualsevol forat del codi' },
   ],
   guide: { withArticle: 'en Gu-Ben', WithArticle: 'En Gu-Ben', name: 'Gu-Ben', of: 'd’en Gu-Ben' },
   nameSetup: {
@@ -24,6 +28,13 @@ export const codiSecret: Skin = {
     after: 'Som-hi, que tenim missions pendents.',
   },
   treat: (m) => (m.species === 'robot' ? 'el cargol' : 'el cafè'),
+  capture: {
+    ask: (m) => (cop(m) ? `Dona-li les manilles a ${a(m)}.` : `Has acorralat ${a(m)}! Posa-li les manilles.`),
+    hint: () => 'Arrossega les manilles fins a les seves mans.',
+    done: (m) => (cop(m) ? `${A(m)} surt de patrulla. Fins demà!` : `${m.female ? 'Capturada' : 'Capturat'}! ${A(m)} ja és entre reixes. Fins demà!`),
+    home: (m) => (cop(m) ? `${A(m)} ja patrulla amb les manilles.` : `${A(m)} ja és entre reixes.`),
+    label: (m) => (cop(m) ? `Donar les manilles a ${a(m)} i tancar` : `Posar les manilles a ${a(m)} i tancar`),
+  },
   groupTreat: 'la insígnia',
   groupTreatA: 'una insígnia',
   crew: 'els personatges',
@@ -41,13 +52,13 @@ export const codiSecret: Skin = {
       },
     },
     mascotes: {
-      title: 'Personatges i premis',
+      title: 'Delinqüents i manilles',
       summary: 'Un personatge per a cada dia i la ratxa',
       steps: {
-        0: { say: 'Et presento el barri digital: traficants de dades, pescadors de contrasenyes… i en Poli, que els vigila. Cada dia de la setmana t’acompanya un d’ells.' },
+        0: { say: 'Et presento el barri digital: traficants de dades, pescadors de contrasenyes, un soldat de Troia, un pres fugat… i en Poli, que els vigila. Cada dia de la setmana en ronda un per aquí.' },
         1: { say: 'Toca el personatge d’avui per conèixer-lo.', task: 'Toca el personatge d’avui' },
-        3: { say: 'I en acabar el repàs, es mereix un premi: un cargol per als robots i un cafè per als humans. Arrossega’l fins a la seva cara.', task: 'Dona-li el premi' },
-        4: { say: 'Missió complerta! Cada dia que facis el repàs, tindrà el seu premi.' },
+        3: { say: 'Cada Repàs diari que acabes és una captura. Arrossega les manilles fins a les mans del delinqüent del dia.', task: 'Posa-li les manilles' },
+        4: { say: 'Capturat! Cada dia que facis el repàs, un delinqüent menys al barri.' },
       },
     },
     trivial: {

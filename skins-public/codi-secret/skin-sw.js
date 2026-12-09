@@ -10,7 +10,7 @@ self.SKIN_SW = {
     { id: 'canya', name: 'Canya', female: true },
     { id: 'root', name: 'Root' },
     { id: 'troia', name: 'Troià' },
-    { id: 'cookie', name: 'Cookie', female: true },
-    { id: 'bot', name: 'Bot' },
+    { id: 'zero', name: 'Zero' },
+    { id: 'bug', name: 'Bug' },
   ],
 }

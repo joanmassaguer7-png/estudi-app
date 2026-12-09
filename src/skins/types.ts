@@ -44,6 +44,17 @@ export interface Skin {
   nameSetup: { hello: string; ask: string; nice: (name: string) => string; after: string }
   /** Premi del Repàs diari segons l'espècie: «la galeta», «el cargol», «el cafè». */
   treat: (m: Mascot) => string
+  /**
+   * Opcional: en acabar el Repàs diari, en lloc de donar un premi a la cara, s'arrosseguen unes manilles
+   * fins a les mans del personatge del dia (els robots, que són policies, les reben per anar de patrulla).
+   */
+  capture?: {
+    ask: (m: Mascot) => string
+    hint: (m: Mascot) => string
+    done: (m: Mascot) => string
+    home: (m: Mascot) => string
+    label: (m: Mascot) => string
+  }
   /** Premi de grup de la felicitació d'examen: «la galeta», «una galeta». */
   groupTreat: string
   groupTreatA: string
