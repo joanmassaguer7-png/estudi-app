@@ -9,7 +9,7 @@ import { DEFAULT_REMINDER, REMINDER_KEY, type ReminderSettings } from './reminde
 export function useCourseData(courseId: string | undefined) {
   return useLiveQuery(async () => {
     if (!courseId) return undefined
-    const [course, topics, subtopics, allQuestions, attempts, sessions, crownsRow] = await Promise.all([
+    const [course, topics, subtopics, allQuestions, attempts, sessions, crownsRow, allDaily] = await Promise.all([
       db.courses.get(courseId),
       db.topics.where('courseId').equals(courseId).sortBy('order'),
       db.subtopics.where('courseId').equals(courseId).sortBy('order'),
@@ -17,6 +17,8 @@ export function useCourseData(courseId: string | undefined) {
       db.attempts.where('courseId').equals(courseId).toArray(),
       db.sessions.where('courseId').equals(courseId).reverse().sortBy('finishedAt'),
       db.settings.get(crownsKey(courseId)),
+      // Repassos diaris de tots els cursos: la ratxa compta el dia si se n'ha fet almenys un.
+      db.sessions.filter((s) => s.mode === 'repas-diari').toArray(),
     ])
     if (!course) return undefined
     const topicIds = new Set(topics.map((t) => t.id))
@@ -25,11 +27,39 @@ export function useCourseData(courseId: string | undefined) {
     const questions = allQuestions.filter((q) => q.difficulty !== 4)
     // Si un tema s'ha eliminat del temari, la seva corona deixa de comptar.
     const crowns = ((crownsRow?.value as string[] | undefined) ?? []).filter((id) => topicIds.has(id))
-    return { course, topics, subtopics, questions, extraQuestions, attempts, sessions, crowns }
+    return { course, topics, subtopics, questions, extraQuestions, attempts, sessions, crowns, allDaily }
   }, [courseId])
 }
 
 export type CourseData = NonNullable<ReturnType<typeof useCourseData>>
+
+/**
+ * Totes les assignatures juntes, per a les estadístiques generals.
+ * Té la mateixa forma que les dades d'un curs: cada curs fa de «tema» i els seus temes fan de «subtemes»,
+ * així la pantalla d'estadístiques el pot mostrar igual.
+ */
+export function useGeneralData(): (CourseData & { courseCount: number }) | undefined {
+  return useLiveQuery(async () => {
+    const [courses, topics, allQuestions, attempts, sessions] = await Promise.all([
+      db.courses.toArray(),
+      db.topics.toArray(),
+      db.questions.toArray(),
+      db.attempts.toArray(),
+      db.sessions.reverse().sortBy('finishedAt'),
+    ])
+    const sorted = courses.sort((a, b) => a.title.localeCompare(b.title, 'ca'))
+    const asTopics = sorted.map((c, i) => ({ id: c.id, courseId: '*', number: String(i + 1), title: c.title, order: i + 1, createdAt: c.updatedAt }))
+    const asSubs = topics
+      .sort((a, b) => a.order - b.order)
+      .map((t) => ({ id: t.id, courseId: '*', topicId: t.courseId, number: t.number, title: t.title, order: t.order, content: '' }))
+    const remap = (q: (typeof allQuestions)[number]) => ({ ...q, topicId: q.courseId, subtopicId: q.topicId })
+    const questions = allQuestions.filter((q) => q.difficulty !== 4).map(remap)
+    const extraQuestions = allQuestions.filter((q) => q.difficulty === 4).map(remap)
+    const course = { id: '*', title: 'General', description: '', contentVersion: 0, updatedAt: '' }
+    const allDaily = sessions.filter((s) => s.mode === 'repas-diari')
+    return { course, topics: asTopics, subtopics: asSubs, questions, extraQuestions, attempts, sessions, crowns: [] as string[], allDaily, courseCount: courses.length }
+  }, [])
+}
 
 /** Configuració general que fan servir diverses pantalles. */
 export function useAppSettings() {

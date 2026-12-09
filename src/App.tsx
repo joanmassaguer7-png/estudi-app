@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react'
+import { CourseBar } from './components/CourseBar'
+import { SKIN } from './skins'
+import { EmptyCourse } from './screens/EmptyCourse'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ACTIVE_COURSE_KEY, db } from './data/db'
 import { useAppSettings, useCourseData } from './data/hooks'
@@ -85,9 +88,10 @@ export default function App() {
     return (
       <ToastProvider>
         <main className="app">
+          {SKIN.alwaysShowCourses && <CourseBar courseId="" />}
           <div className="welcome">
             <h1>Benvingut/da!</h1>
-            <p>Encara no hi ha cap curs en aquest dispositiu. Importa un paquet de preguntes o prova el curs de mostra.</p>
+            <p>Encara no hi ha {SKIN.course.none} en aquest dispositiu. Importa un paquet de preguntes o prova el curs de mostra.</p>
           </div>
           <Manage go={setScreen} welcome />
         </main>
@@ -120,6 +124,7 @@ export default function App() {
     const go = setScreen
     switch (screen.name) {
       case 'home':
+        if (data!.topics.length === 0 && data!.questions.length === 0) return <EmptyCourse data={data!} name={settings?.name} go={go} />
         return <Home data={data!} go={go} />
       case 'topic':
         return <TopicScreen data={data!} topicId={screen.topicId} go={go} />

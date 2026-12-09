@@ -130,7 +130,7 @@ export function ExamParty({ pct, scoreText, onClose }: { pct: number; scoreText:
               : `${names(mascots).replace(/^./, (c) => c.toUpperCase())} ${all ? 'ha vingut' : 'han vingut'} a felicitar-te. Dona’ls ${SKIN.groupTreatA} per celebrar-ho.`}
           </p>
           <p className="treat-hint" aria-hidden={eating}>
-            {eating ? ' ' : `Arrossega ${SKIN.groupTreat} fins ${SKIN.crew === 'els agents' ? 'als agents' : 'a les mascotes'}.`}
+            {eating ? ' ' : `Arrossega ${SKIN.groupTreat} fins ${SKIN.crew.startsWith('els ') ? SKIN.crew.replace('els ', 'als ') : 'a ' + SKIN.crew}.`}
           </p>
           <button
             ref={biscuitRef}

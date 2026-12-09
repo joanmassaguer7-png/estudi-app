@@ -54,6 +54,10 @@ export interface Skin {
   /** Temes d'exemple de la demo del tutorial. */
   demoTopics: { n: string; t: string; subs: string[] }[]
   tutorial: Record<string, TutorialOverride>
+  /** Com s'anomenen els cursos en aquest aspecte. */
+  course: { one: string; many: string; the: string; a: string; none: string; add: string; added: string; newOne: string; which: string }
+  /** El selector de cursos de l'inici surt sempre (encara que només n'hi hagi un). */
+  alwaysShowCourses: boolean
   /** Nota sobre els avisos al tutorial (Chrome a Android, Safari a iPhone). */
   welcome: string
 }

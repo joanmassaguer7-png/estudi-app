@@ -8,7 +8,7 @@
 
 importScripts('./skin-sw.js')
 const SKIN = self.SKIN_SW
-const VERSION = 'v16'
+const VERSION = 'v17'
 const CACHE = `${SKIN.cachePrefix}-${VERSION}`
 const LATE_AFTER_MIN = 120
 const MASCOTS = SKIN.mascots
@@ -88,7 +88,8 @@ function dayKey(date) {
 async function maybeRemind() {
   const db = await openDb()
   if (!db.objectStoreNames.contains('settings')) return db.close()
-  const tx = db.transaction(['settings', 'sessions'], 'readonly')
+  const stores = ['settings', 'sessions', 'courses', 'questions'].filter((n) => db.objectStoreNames.contains(n))
+  const tx = db.transaction(stores, 'readonly')
   const reminder = (await request(tx.objectStore('settings').get('recordatori')))?.value
   const sent = (await request(tx.objectStore('settings').get('avis-enviat')))?.value
   const name = ((await request(tx.objectStore('settings').get('perfil')))?.value?.name || '').trim()
@@ -97,8 +98,18 @@ async function maybeRemind() {
 
   const now = new Date()
   const today = dayKey(now)
-  const done = sessions.some((s) => s.mode === 'repas-diari' && dayKey(new Date(s.finishedAt)) === today)
-  if (done) return db.close()
+  // Cursos (assignatures) amb preguntes: cada un té el seu Repàs diari. Un sol avís mentre en quedi algun.
+  const courses = stores.includes('courses') ? await request(tx.objectStore('courses').getAll()) : []
+  const withQuestions = []
+  for (const c of courses) {
+    const n = await request(tx.objectStore('questions').index('courseId').count(IDBKeyRange.only(c.id)))
+    if (n > 0) withQuestions.push(c)
+  }
+  const doneIds = new Set(sessions.filter((s) => s.mode === 'repas-diari' && dayKey(new Date(s.finishedAt)) === today).map((s) => s.courseId))
+  const pendingCourses = withQuestions.filter((c) => !doneIds.has(c.id))
+  if (withQuestions.length === 0 || pendingCourses.length === 0) return db.close()
+  // Si n'hi ha més d'un, l'avís diu quins falten.
+  const which = withQuestions.length > 1 ? ` Et falta: ${pendingCourses.map((c) => c.title).join(', ').replace(/, ([^,]*)$/, ' i $1')}.` : ''
 
   const [h, m] = reminder.time.split(':').map(Number)
   const minutes = now.getHours() * 60 + now.getMinutes()
@@ -112,8 +123,8 @@ async function maybeRemind() {
   const mascot = MASCOTS[(now.getDay() + 6) % 7]
   const text =
     mood === 'content'
-      ? { title: name ? `${name}, hora del Repàs diari!` : 'Hora del Repàs diari!', body: `${mascot.female ? 'La' : 'En'} ${mascot.name} et fa companyia: 10 preguntes i llestos.` }
-      : { title: name ? `${name}, encara no has fet el repàs d’avui` : 'Encara no has fet el repàs d’avui', body: `${mascot.female ? 'La' : 'En'} ${mascot.name} està ${mascot.female ? 'trista' : 'trist'}… Només són 10 preguntes. Som-hi?` }
+      ? { title: name ? `${name}, hora del Repàs diari!` : 'Hora del Repàs diari!', body: `${mascot.female ? 'La' : 'En'} ${mascot.name} et fa companyia: 10 preguntes i llestos.${which}` }
+      : { title: name ? `${name}, encara no has fet el repàs d’avui` : 'Encara no has fet el repàs d’avui', body: `${mascot.female ? 'La' : 'En'} ${mascot.name} està ${mascot.female ? 'trista' : 'trist'}… Només són 10 preguntes. Som-hi?${which}` }
 
   await self.registration.showNotification(text.title, {
     body: text.body,

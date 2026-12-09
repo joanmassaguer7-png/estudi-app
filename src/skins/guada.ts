@@ -33,5 +33,7 @@ export const guada: Skin = {
     { n: '2', t: 'Recepció i atenció al client', subs: ['2.1 Imatge i comunicació', '2.2 Fitxa clínica i cites'] },
   ],
   tutorial: {},
+  course: { one: 'curs', many: 'cursos', the: 'el curs', a: 'un curs', none: 'cap curs', add: 'Afegir curs', added: 'Curs afegit', newOne: 'Curs nou', which: 'A quin curs l’afegeixo?' },
+  alwaysShowCourses: false,
   welcome: 'Soc la Guada Vet. En pocs minuts sabràs fer-ho tot.',
 }

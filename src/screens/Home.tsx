@@ -24,6 +24,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { getSetting } from '../data/db'
 import { Guide } from '../components/Guide'
 import { SKIN } from '../skins'
+import { CourseBar } from '../components/CourseBar'
 import { TUTORIAL_KEY, type TutorialState } from './Tutorial'
 import { CHAPTERS } from '../tutorial/chapters'
 import type { Navigate } from '../nav'
@@ -83,7 +84,7 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
   const settings = useAppSettings()
   const reminder = settings?.reminder
   const dailyDone = doneToday(sessions)
-  const days = streak(sessions)
+  const days = streak(data.allDaily)
   const late = !dailyDone && reminder?.enabled && reminderPhase(reminder.time) === 'tard'
   const mascot = mascotFor()
   const tutorial = useLiveQuery(() => getSetting<TutorialState>(TUTORIAL_KEY, { done: [] }), [])
@@ -252,6 +253,7 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
 
   return (
     <div className="screen home">
+      <CourseBar courseId={course.id} />
       <header className="home-header">
         <div>
           {settings?.name && <p className="greeting">Hola, {settings.name}!</p>}

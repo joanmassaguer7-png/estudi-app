@@ -20,7 +20,7 @@
       "short_name": "Repàs diari",
       "description": "Obre directament el Repàs diari",
       "url": "./?obre=repas-diari",
-      "icons": [{ "src": "avisos/bit-content.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [{ "src": "avisos/poli-content.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ACTIVE_COURSE_KEY, db, deleteCourse, setSetting } from '../data/db'
+import { ACTIVE_COURSE_KEY, createCourse, db, deleteCourse, setSetting } from '../data/db'
 import type { Course } from '../data/types'
 import { reasonLabel } from '../data/reports'
 import {
@@ -35,6 +35,8 @@ export function Manage({ courseId, go, welcome = false }: { courseId?: string; g
   const [message, setMessage] = useState<{ title: string; body: string } | null>(null)
   const [busy, setBusy] = useState(false)
   const [toDelete, setToDelete] = useState<Course | null>(null)
+  // Paquet llegit que espera que es confirmi a quin curs (assignatura) s'afegeix.
+  const [pendingImport, setPendingImport] = useState<{ data: unknown; title: string; choice: string; newTitle: string } | null>(null)
   const reports = useLiveQuery(() => db.reports.orderBy('date').reverse().toArray(), []) ?? []
   const install = useInstallPrompt()
   const settings = useAppSettings()
@@ -56,13 +58,18 @@ export function Manage({ courseId, go, welcome = false }: { courseId?: string; g
     try {
       const data = await readJsonFile(file)
       if (pendingKind === 'content') {
-        const r = await importContentPackage(data)
-        const id = (data as { course: { id: string } }).course.id
-        await setSetting(ACTIVE_COURSE_KEY, id)
-        done(
-          'Actualització importada',
-          `${r.questions} preguntes carregades${r.syllabus ? ' i temari actualitzat' : ''}. L’historial i les corones es conserven.`,
-        )
+        const pkgCourse = (data as { course?: { id?: string; title?: string } })?.course
+        const pkgId = pkgCourse?.id ?? ''
+        // On es va importar aquest paquet l'última vegada (si es va canviar de curs).
+        const remembered = (await db.settings.get(`desti:${pkgId}`))?.value as string | undefined
+        const target = remembered && courses.some((c) => c.id === remembered) ? remembered : pkgId
+        const match = courses.some((c) => c.id === target)
+        // Si només hi ha el curs del paquet (o cap), no cal preguntar res.
+        if (courses.length === 0 || (courses.length === 1 && match)) {
+          await finishImport(data, match ? target : pkgId)
+        } else {
+          setPendingImport({ data, title: pkgCourse?.title ?? '', choice: match ? target : '__nou__', newTitle: pkgCourse?.title ?? '' })
+        }
       } else if (pendingKind === 'progress') {
         const r = await importProgressFile(data)
         done('Progrés importat', `${r.attempts} intents nous i ${r.sessions} tests nous afegits.`)
@@ -78,6 +85,34 @@ export function Manage({ courseId, go, welcome = false }: { courseId?: string; g
     } finally {
       setBusy(false)
       if (fileInput.current) fileInput.current.value = ''
+    }
+  }
+
+  /** Importa el paquet al curs triat (o en crea un de nou) i el deixa actiu. */
+  async function finishImport(data: unknown, targetId: string, newTitle?: string) {
+    const pkgId = (data as { course: { id: string } }).course.id
+    let id = targetId
+    if (targetId === '__nou__') id = courses.some((c) => c.id === pkgId) ? await createCourse(newTitle || pkgId) : pkgId
+    const r = await importContentPackage(data, { id, title: newTitle })
+    await setSetting(ACTIVE_COURSE_KEY, r.courseId)
+    if (r.courseId !== pkgId) await setSetting(`desti:${pkgId}`, r.courseId)
+    const name = (await db.courses.get(r.courseId))?.title ?? ''
+    const text = `${r.questions} preguntes carregades a «${name}»${r.syllabus ? ' i temari actualitzat' : ''}. L’historial i les corones es conserven.`
+    if (welcome) toast(`Actualització importada. ${text}`)
+    else setMessage({ title: 'Actualització importada', body: text })
+  }
+
+  async function confirmImport() {
+    if (!pendingImport) return
+    const p = pendingImport
+    setPendingImport(null)
+    setBusy(true)
+    try {
+      await finishImport(p.data, p.choice, p.choice === '__nou__' ? p.newTitle.trim() || p.title : undefined)
+    } catch (e) {
+      setMessage({ title: 'No s’ha pogut importar', body: `${(e as Error).message}\n\nNo s’ha modificat cap dada.` })
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -185,7 +220,7 @@ export function Manage({ courseId, go, welcome = false }: { courseId?: string; g
 
       {courses.length > 1 && (
         <section className="card">
-          <h2>Curs actiu</h2>
+          <h2>{SKIN.course.one === 'assignatura' ? 'Assignatura activa' : 'Curs actiu'}</h2>
           <div className="button-stack">
             {courses.map((c) => (
               <button
@@ -301,8 +336,8 @@ export function Manage({ courseId, go, welcome = false }: { courseId?: string; g
 
       {!welcome && courses.length > 0 && (
         <section className="card">
-          <h2>Esborrar un curs</h2>
-          <p className="muted small">S’esborren les preguntes, l’historial i les corones d’aquell curs. Els altres no es toquen.</p>
+          <h2>Esborrar {SKIN.course.a}</h2>
+          <p className="muted small">S’esborren les preguntes, l’historial i les corones {SKIN.course.one === 'assignatura' ? 'd’aquella assignatura. Les altres' : 'd’aquell curs. Els altres'} no es toquen.</p>
           <ul className="delete-list">
             {courses.map((c) => (
               <li key={c.id}>
@@ -319,11 +354,47 @@ export function Manage({ courseId, go, welcome = false }: { courseId?: string; g
         </section>
       )}
 
+      {pendingImport && (
+        <Modal onClose={() => setPendingImport(null)}>
+          <h3>{SKIN.course.which}</h3>
+          <p className="muted small">
+            El paquet és de «{pendingImport.title}». Tria a quin{SKIN.course.one === 'assignatura' ? 'a' : ''} {SKIN.course.one} van aquestes preguntes.
+          </p>
+          <div className="import-choices" role="radiogroup">
+            {courses.map((c) => (
+              <label key={c.id} className={`import-choice ${pendingImport.choice === c.id ? 'on' : ''}`}>
+                <input type="radio" name="desti" checked={pendingImport.choice === c.id} onChange={() => setPendingImport({ ...pendingImport, choice: c.id })} />
+                <span>{c.title}</span>
+              </label>
+            ))}
+            <label className={`import-choice ${pendingImport.choice === '__nou__' ? 'on' : ''}`}>
+              <input type="radio" name="desti" checked={pendingImport.choice === '__nou__'} onChange={() => setPendingImport({ ...pendingImport, choice: '__nou__' })} />
+              <span>{SKIN.course.newOne}:</span>
+              <input
+                className="import-new-name"
+                value={pendingImport.newTitle}
+                onFocus={() => setPendingImport({ ...pendingImport, choice: '__nou__' })}
+                onChange={(e) => setPendingImport({ ...pendingImport, choice: '__nou__', newTitle: e.target.value })}
+                aria-label={`Nom ${SKIN.course.one === 'assignatura' ? 'de l’assignatura' : 'del curs'} nou${SKIN.course.one === 'assignatura' ? 'a' : ''}`}
+              />
+            </label>
+          </div>
+          <div className="modal-actions">
+            <button className="secondary-btn" onClick={() => setPendingImport(null)}>
+              Cancel·lar
+            </button>
+            <button className="primary-btn" onClick={confirmImport} disabled={pendingImport.choice === '__nou__' && !pendingImport.newTitle.trim()}>
+              Importar
+            </button>
+          </div>
+        </Modal>
+      )}
+
       {toDelete && (
         <Modal onClose={() => setToDelete(null)}>
           <h3>Esborrar «{toDelete.title}»?</h3>
           <p>
-            S’esborraran totes les preguntes, l’historial de tests i les corones d’aquest curs. No es pot desfer, tret
+            S’esborraran totes les preguntes, l’historial de tests i les corones {SKIN.course.one === 'assignatura' ? 'd’aquesta assignatura' : 'd’aquest curs'}. No es pot desfer, tret
             que tinguis una còpia de seguretat.
           </p>
           <div className="modal-actions">

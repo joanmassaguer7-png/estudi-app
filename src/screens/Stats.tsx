@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import type { CourseData } from '../data/hooks'
+import { SKIN } from '../skins'
+import { useGeneralData, type CourseData } from '../data/hooks'
 import type { Navigate } from '../nav'
 import { ScreenHeader } from '../components/ui'
 import { mastery, pendingErrors, planErrors } from '../logic/select'
@@ -9,7 +10,12 @@ const pct = (x: number) => `${Math.round(x * 100)}%`
 const fmtDate = (d: string | Date) => new Date(d).toLocaleDateString('ca-ES', { day: 'numeric', month: 'short' })
 const WEEKDAYS = ['Dl', 'Dt', 'Dc', 'Dj', 'Dv', 'Ds', 'Dg']
 
-export function Stats({ data, go }: { data: CourseData; go: Navigate }) {
+export function Stats({ data: courseData, go }: { data: CourseData; go: Navigate }) {
+  const general = useGeneralData()
+  const [view, setView] = useState<'curs' | 'general'>('curs')
+  const many = (general?.courseCount ?? 0) > 1
+  const isGeneral = many && view === 'general' && !!general
+  const data = isGeneral ? general : courseData
   const { topics, subtopics, questions, attempts, sessions } = data
   const ov = useMemo(() => overview(attempts, sessions), [attempts, sessions])
   const scores = useMemo(() => scoreHistory(sessions), [sessions])
@@ -40,6 +46,16 @@ export function Stats({ data, go }: { data: CourseData; go: Navigate }) {
   return (
     <div className="screen stats">
       <ScreenHeader title="Estadístiques" onBack={() => go({ name: 'home' })} />
+      {many && (
+        <div className="seg topic-view" role="group" aria-label="Quines estadístiques">
+          <button className={isGeneral ? 'on' : ''} onClick={() => setView('general')} aria-pressed={isGeneral}>
+            General
+          </button>
+          <button className={!isGeneral ? 'on' : ''} onClick={() => setView('curs')} aria-pressed={!isGeneral}>
+            {courseData.course.title}
+          </button>
+        </div>
+      )}
 
       {ov.answered === 0 ? (
         <p className="muted">Quan facis el primer test, aquí veuràs com vas.</p>
@@ -149,7 +165,7 @@ export function Stats({ data, go }: { data: CourseData; go: Navigate }) {
                   </li>
                 ))}
               </ul>
-              {pending > 0 && (
+              {pending > 0 && !isGeneral && (
                 <button className="primary-btn wide" onClick={startErrors}>
                   Practicar els errors ({pending})
                 </button>
@@ -160,7 +176,7 @@ export function Stats({ data, go }: { data: CourseData; go: Navigate }) {
       )}
 
       <section className="stat-card">
-        <h2>Domini per tema</h2>
+        <h2>{isGeneral ? `Domini per ${SKIN.course.one}` : 'Domini per tema'}</h2>
         <p className="muted small">Una pregunta està dominada si l’última vegada la vas encertar.</p>
         <ul className="mastery-list">
           {topics.map((t) => {

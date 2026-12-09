@@ -1309,3 +1309,22 @@ h2 + .plain-list, h2 + .subtopic-list { margin-top: 12px; }
 [data-skin='codi-secret'] .treat-btn { filter: drop-shadow(0 6px 8px rgb(28 34 51 / 25%)); }
 /* La bateria del Trivial: carcassa i cel·les */
 .battery-shell rect { fill: var(--surface); stroke: var(--ink); stroke-width: 2.6; opacity: 0.9; }
+
+/* ---------- Cursos / assignatures: selector de dalt de l'inici ---------- */
+.course-bar { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; margin: 0 -2px 4px; scrollbar-width: none; }
+.course-bar::-webkit-scrollbar { display: none; }
+.course-chip {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: var(--surface); font-weight: 700; font-size: 0.9rem; color: var(--ink-2);
+}
+.course-chip.on { background: var(--pine); border-color: var(--pine); color: #fff; }
+.course-chip.add { border-style: dashed; color: var(--pine-text); background: transparent; }
+.course-done { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--green); color: #fff; font-size: 0.7rem; }
+.course-chip.on .course-done { background: #fff; color: var(--pine); }
+.import-choices { display: grid; gap: 8px; margin: 12px 0; }
+.import-choice { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+.import-choice.on { border-color: var(--pine); background: var(--selected); }
+.import-choice span { font-weight: 700; }
+.import-new-name { flex: 1; min-width: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
+.empty-course { display: flex; gap: 14px; align-items: flex-start; }
+.empty-course > div { display: grid; gap: 10px; justify-items: start; }

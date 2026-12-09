@@ -62,6 +62,21 @@ export function newId(): string {
 }
 
 /** Esborra un curs i tot el que en depèn (temari, preguntes, historial, corones i marques). */
+/** Crea un curs (assignatura) buit i el deixa actiu. Les preguntes s'hi afegeixen important un paquet. */
+export async function createCourse(title: string): Promise<string> {
+  const base = title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'curs'
+  let id = base
+  for (let n = 2; await db.courses.get(id); n++) id = `${base}-${n}`
+  const now = new Date().toISOString()
+  await db.courses.add({ id, title: title.trim(), description: '', contentVersion: 0, updatedAt: now })
+  await db.settings.put({ key: ACTIVE_COURSE_KEY, value: id })
+  return id
+}
+
+export async function setActiveCourse(courseId: string) {
+  await db.settings.put({ key: ACTIVE_COURSE_KEY, value: courseId })
+}
+
 export async function deleteCourse(courseId: string) {
   await db.transaction('rw', [db.courses, db.topics, db.subtopics, db.questions, db.attempts, db.sessions, db.settings, db.reports, db.exams], async () => {
     await db.courses.delete(courseId)

@@ -113,7 +113,11 @@ export function validateContentPackage(
  * Importa un paquet de contingut. Tot passa dins d'una transacció:
  * si alguna cosa falla, la base de dades queda exactament com estava.
  */
-export async function importContentPackage(data: unknown): Promise<{ questions: number; syllabus: boolean }> {
+export async function importContentPackage(
+  input: unknown,
+  target?: { id: string; title?: string },
+): Promise<{ questions: number; syllabus: boolean; courseId: string }> {
+  const data = target ? await retargetPackage(input, target) : input
   const courseId = (data as ContentPackage)?.course?.id
   const existingTopics = courseId ? await db.topics.where('courseId').equals(courseId).toArray() : []
   const existingSubs = courseId ? await db.subtopics.where('courseId').equals(courseId).toArray() : []
@@ -140,7 +144,32 @@ export async function importContentPackage(data: unknown): Promise<{ questions: 
     await db.questions.where('courseId').equals(pkg.course.id).delete()
     await db.questions.bulkAdd(pkg.questions)
   })
-  return { questions: pkg.questions.length, syllabus: Boolean(pkg.syllabus) }
+  return { questions: pkg.questions.length, syllabus: Boolean(pkg.syllabus), courseId: pkg.course.id }
+}
+
+/**
+ * Prepara un paquet per afegir-lo a un altre curs (assignatura) que el que diu el paquet.
+ * Els identificadors de temes, subtemes i preguntes porten el curs de destí al davant,
+ * perquè no xoquin amb els d'un altre curs (la base de dades els comparteix tots).
+ * Tornar a importar el mateix paquet al mateix curs dona els mateixos identificadors:
+ * l'historial de cada pregunta es conserva.
+ */
+export async function retargetPackage(input: unknown, target: { id: string; title?: string }): Promise<unknown> {
+  const pkg = input as ContentPackage
+  if (!pkg?.course || !Array.isArray(pkg.questions)) return input
+  const existing = await db.courses.get(target.id)
+  const course = { ...pkg.course, id: target.id, title: existing?.title || target.title || pkg.course.title }
+  if (pkg.course.id === target.id) return { ...pkg, course }
+  const pre = (id: string) => `${target.id}~${id}`
+  return {
+    ...pkg,
+    course,
+    syllabus: pkg.syllabus && {
+      topics: pkg.syllabus.topics.map((t) => ({ ...t, id: pre(t.id), courseId: target.id })),
+      subtopics: pkg.syllabus.subtopics.map((s) => ({ ...s, id: pre(s.id), topicId: pre(s.topicId), courseId: target.id })),
+    },
+    questions: pkg.questions.map((q) => ({ ...q, id: pre(q.id), topicId: pre(q.topicId), subtopicId: pre(q.subtopicId), courseId: target.id })),
+  }
 }
 
 export async function buildContentPackage(courseId: string, includeSyllabus = true): Promise<ContentPackage> {

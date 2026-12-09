@@ -26,7 +26,7 @@ export function DailyPrompt({
   const name = useAppSettings()?.name
   const mascot = mascotFor()
   const done = doneToday(data.sessions)
-  const days = streak(data.sessions)
+  const days = streak(data.allDaily)
   const late = !done && reminder.enabled && reminderPhase(reminder.time) === 'tard'
 
   if (done) return <TreatModal mascot={mascot} days={days} onClose={onClose} />
