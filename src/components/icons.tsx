@@ -1,3 +1,4 @@
+import { SKIN } from '../skins'
 // Icones senzilles en SVG. Agafen el color del text (currentColor).
 type P = { size?: number; className?: string }
 
@@ -60,7 +61,18 @@ export const SearchIcon = ({ size = 20 }: P) => (
   </svg>
 )
 
-export const PawIcon = ({ size = 24, className }: P) => (
+export const PawIcon = ({ size = 24, className }: P) =>
+  SKIN.id === 'codi-secret' ? <BatteryIcon size={size} className={className} /> : <PawShape size={size} className={className} />
+
+/** Bateria amb un llamp (aspecte «Codi Secret»). */
+const BatteryIcon = ({ size = 24, className }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" fill="currentColor">
+    <rect x="9" y="1.5" width="6" height="3" rx="1" />
+    <path fillRule="evenodd" d="M7.5 3.8h9A2.5 2.5 0 0 1 19 6.3v13.2a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 19.5V6.3a2.5 2.5 0 0 1 2.5-2.5zM13 7l-4.5 7h3l-1 5 4.5-7h-3z" />
+  </svg>
+)
+
+const PawShape = ({ size = 24, className }: P) => (
   <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" fill="currentColor">
     <ellipse cx="6" cy="10" rx="2.1" ry="2.7" />
     <ellipse cx="10" cy="5.8" rx="2.1" ry="2.8" />

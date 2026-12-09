@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
+import { SKIN } from '../skins'
 import type { Attempt, Course, Question, QuestionReport, Setting, Subtopic, TestSession, Topic, Exam } from './types'
 
 // Dexie és una capa sobre IndexedDB (la base de dades que porta el navegador).
@@ -15,7 +16,8 @@ class EstudiDB extends Dexie {
   exams!: EntityTable<Exam, 'id'>
 
   constructor() {
-    super('estudi-app')
+    // Cada aspecte té la seva base de dades: dues versions al mateix dispositiu no es barregen.
+    super(SKIN.dbName)
     this.version(1).stores({
       courses: 'id',
       topics: 'id, courseId',

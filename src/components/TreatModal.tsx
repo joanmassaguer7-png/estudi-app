@@ -1,4 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { SKIN, type Species } from '../skins'
+import { CoffeeTreat, ScrewTreat } from './treats'
 import { type Mascot, adj, mascotFace, withArticle, WithArticle } from '../data/mascots'
 import { Modal } from './ui'
 import { useAppSettings } from '../data/hooks'
@@ -102,7 +104,7 @@ export function TreatModal({ mascot, days, onClose }: { mascot: Mascot; days: nu
           {!eating && days > 1 && <span className="treat-streak"> Portes {days} dies seguits.</span>}
         </p>
         <p className="treat-hint" aria-hidden={eating}>
-          {eating ? ' ' : 'Arrossega la galeta fins a la seva cara.'}
+          {eating ? ' ' : `Arrossega ${SKIN.treat(mascot)} fins a la seva cara.`}
         </p>
         <button
           ref={biscuitRef}
@@ -113,13 +115,21 @@ export function TreatModal({ mascot, days, onClose }: { mascot: Mascot; days: nu
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
           onKeyDown={onKeyDown}
-          aria-label={`Donar la galeta a ${withArticle(mascot)} i tancar`}
+          aria-label={`Donar ${SKIN.treat(mascot)} a ${withArticle(mascot)} i tancar`}
         >
-          {mascot.species === 'gos' ? <BoneBiscuit /> : <FishBiscuit />}
+          <TreatFor species={mascot.species} />
         </button>
       </div>
     </Modal>
   )
+}
+
+/** El premi de cada espècie. */
+function TreatFor({ species }: { species: Species }) {
+  if (species === 'gos') return <BoneBiscuit />
+  if (species === 'gat') return <FishBiscuit />
+  if (species === 'robot') return <ScrewTreat />
+  return <CoffeeTreat />
 }
 
 /** Galeta en forma d'os, per als gossos. */

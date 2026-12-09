@@ -1,21 +1,19 @@
-// Service worker de l'app.
+// Service worker de l'app (el mateix per a tots els aspectes).
 //  1. Guarda els fitxers de l'app perquè funcioni sense connexió.
 //  2. Avís de reforç del Repàs diari (sincronització periòdica de Chrome).
 //  3. En tocar un avís, obre l'app directament al Repàs diari.
 // Les dades d'estudi són a IndexedDB; aquí només es llegeixen per decidir l'avís.
+// La configuració de cada aspecte (memòria cau, base de dades i mascotes) és a skin-sw.js,
+// al costat d'aquest fitxer: a l'arrel per a l'aspecte original i a cada carpeta d'aspecte.
 
-const CACHE = 'estudi-app-v15'
+importScripts('./skin-sw.js')
+const SKIN = self.SKIN_SW
+const VERSION = 'v16'
+const CACHE = `${SKIN.cachePrefix}-${VERSION}`
 const LATE_AFTER_MIN = 120
-// Mascota de cada dia, de dilluns a diumenge (còpia de src/data/mascots.ts).
-const MASCOTS = [
-  { id: 'cheto', name: 'Cheto' },
-  { id: 'kira', name: 'Kira', female: true },
-  { id: 'lambo', name: 'Lambo' },
-  { id: 'duke', name: 'Duke' },
-  { id: 'olaf', name: 'Olaf' },
-  { id: 'ais', name: 'Ais', female: true },
-  { id: 'teo', name: 'Teo' },
-]
+const MASCOTS = SKIN.mascots
+// Carpetes d'altres aspectes que pengen d'aquesta: no s'hi intervé (tenen el seu service worker).
+const IGNORE = (SKIN.ignore || []).map((p) => new URL(p, self.registration.scope).pathname)
 
 // ---------- Memòria cau ----------
 
@@ -24,7 +22,7 @@ self.addEventListener('install', (event) => {
     caches
       .open(CACHE)
       .then((cache) =>
-        cache.addAll(['./', './index.html', './manifest.webmanifest', './icon.svg', './avisos/badge.png']),
+        cache.addAll(['./', './index.html', './manifest.webmanifest', './icon.svg', './skin-sw.js', './avisos/badge.png']),
       ),
   )
   self.skipWaiting()
@@ -32,14 +30,19 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))),
+    // Només s'esborren les memòries cau antigues d'aquest aspecte: les altres són d'un altre aspecte.
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(`${SKIN.cachePrefix}-v`) && k !== CACHE).map((k) => caches.delete(k)))),
   )
   self.clients.claim()
 })
 
 self.addEventListener('fetch', (event) => {
   const req = event.request
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return
+  const url = new URL(req.url)
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return
+  if (IGNORE.some((p) => url.pathname.startsWith(p))) return
   event.respondWith(
     fetch(req)
       .then((res) => {
@@ -62,7 +65,7 @@ self.addEventListener('fetch', (event) => {
 
 function openDb() {
   return new Promise((resolve, reject) => {
-    const r = indexedDB.open('estudi-app')
+    const r = indexedDB.open(SKIN.dbName)
     r.onsuccess = () => resolve(r.result)
     r.onerror = () => reject(r.error)
   })

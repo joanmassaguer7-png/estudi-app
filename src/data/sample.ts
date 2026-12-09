@@ -3,6 +3,8 @@
 
 import { CONTENT_FORMAT, FORMAT_VERSION, type ContentPackage } from './package'
 import type { Question, Subtopic, Topic } from './types'
+import { SKIN } from '../skins'
+import { cyberSamplePackage } from './sampleCyber'
 
 const COURSE = 'auxiliar-veterinaria-mostra'
 const created = '2026-11-16T00:00:00.000Z'
@@ -82,7 +84,7 @@ const questions: Question[] = [
   q('t3-2', 'lliris i gat', 'Quina planta és molt tòxica per als gats?', ['L’alfàbrega', 'El lliri', 'La menta', 'L’herba gatera'], 1, 'Fins i tot el pol·len del lliri pot causar dany renal al gat.'),
 ]
 
-export const samplePackage: ContentPackage = {
+const vetSamplePackage: ContentPackage = {
   format: CONTENT_FORMAT,
   formatVersion: FORMAT_VERSION,
   createdAt: created,
@@ -96,3 +98,6 @@ export const samplePackage: ContentPackage = {
   syllabus: { topics, subtopics },
   questions,
 }
+
+/** Curs de mostra de l'aspecte actiu. */
+export const samplePackage: ContentPackage = SKIN.id === 'codi-secret' ? cyberSamplePackage : vetSamplePackage

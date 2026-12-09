@@ -3,6 +3,7 @@
 // Cada demo rep `stage` (quina tasca toca ara) i `onDone` (s'ha completat la tasca).
 
 import { useEffect, useReducer, useState } from 'react'
+import { SKIN } from '../skins'
 import { AlertIcon, BoltIcon, CrownIcon, GamepadIcon, RepeatIcon } from '../components/icons'
 import { PawTrail } from '../components/PawTrail'
 import { TreatModal } from '../components/TreatModal'
@@ -18,10 +19,7 @@ export interface DemoProps {
 
 export function DemoStructure({ stage, onDone }: DemoProps) {
   const [open, setOpen] = useState<string | null>(null)
-  const topics = [
-    { n: '1', t: 'La clínica veterinària', subs: ['1.1 La clínica i les seves àrees', '1.2 El recorregut del pacient'] },
-    { n: '2', t: 'Recepció i atenció al client', subs: ['2.1 Imatge i comunicació', '2.2 Fitxa clínica i cites'] },
-  ]
+  const topics = SKIN.demoTopics
   return (
     <div className="demo demo-tree">
       <div className="tree-course">📚 Auxiliar de veterinària</div>
@@ -321,7 +319,7 @@ export function DemoMascots({ stage, onDone }: DemoProps) {
 const MODES = [
   { id: 'total', icon: <RepeatIcon size={22} />, name: 'Repàs total', text: '5 preguntes de cada tema, barrejades. Ideal abans d’un examen.' },
   { id: 'errors', icon: <AlertIcon size={22} />, name: 'Errors', text: 'Les preguntes que tens fallades. Quan les encertes, desapareixen. Els dilluns, a més, surt un test amb les errades de la setmana passada.' },
-  { id: 'trivial', icon: <GamepadIcon size={22} />, name: 'Trivial', text: 'Un joc per temes: omple la petjada encertant 2 preguntes de cada subtema.' },
+  { id: 'trivial', icon: <GamepadIcon size={22} />, name: 'Trivial', text: `Un joc per temes: ${SKIN.token.one === 'petjada' ? 'omple la petjada' : 'carrega la bateria'} encertant 2 preguntes de cada subtema.` },
   { id: 'extra', icon: <BoltIcon size={22} />, name: 'Extra difícil', text: '15 preguntes de casos pràctics i trampes. Per quan ja domines el temari.' },
 ]
 
@@ -391,7 +389,7 @@ export function DemoTrivial({ stage, onDone }: DemoProps) {
             Pregunta del subtema <strong>{current.number}</strong>. Has encertat?
           </>
         ) : (
-          'Petjades plenes! Partida guanyada.'
+          SKIN.token.one === 'petjada' ? 'Petjades plenes! Partida guanyada.' : 'Bateria carregada! Partida guanyada.'
         )}
       </p>
       {current && (

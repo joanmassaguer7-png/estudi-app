@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { MASCOTS, mascotFace } from '../data/mascots'
-import { Guada } from './Guada'
+import { Guide } from './Guide'
 import { PawIcon } from './icons'
 
 const COLORS = ['#f2a33a', '#e2654f', '#2e9d63', '#3a8fd9', '#c25ec9', '#f2d03a', '#1f6b5c', '#ff8fb3']
@@ -90,7 +90,7 @@ export function BirthdayParty({ name, onClose }: { name: string; onClose: () => 
       <div className="party-card">
         <div className="party-guada">
           <span className="party-hat big" aria-hidden="true" />
-          <Guada mood="content" size={140} />
+          <Guide mood="content" size={140} />
         </div>
         <h2 id="party-title">Per molts anys, {name || 'amiga'}!</h2>
         <p>Avui tota la clínica ha vingut a felicitar-te.</p>

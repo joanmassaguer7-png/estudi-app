@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { SKIN } from '../skins'
 import type { CourseData } from '../data/hooks'
 import { saveFinishedTest } from '../data/sessions'
 import {
@@ -29,7 +30,7 @@ export function TrivialPick({ data, go }: { data: CourseData; go: Navigate }) {
       <div className="trivial-intro">
         <PawMeter frac={0.45} size={96} />
         <p>
-          Omple la petjada! Tria un tema i encerta {HITS_TO_COMPLETE} preguntes de cada subtema. Si falles, el subtema
+          {SKIN.token.one === 'petjada' ? 'Omple la petjada!' : 'Carrega la bateria!'} Tria un tema i encerta {HITS_TO_COMPLETE} preguntes de cada subtema. Si falles, el subtema
           tornarà a sortir, però si se t’acaben les preguntes d’algun, perds.
         </p>
       </div>

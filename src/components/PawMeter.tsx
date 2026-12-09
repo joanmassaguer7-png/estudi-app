@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
+import { SKIN } from '../skins'
 
 // Petjada de gos que s'omple com un got: el nivell puja amb cada encert.
 // `frac` va de 0 (buida) a 1 (plena). `mood` decideix l'animació puntual:
@@ -7,7 +8,7 @@ import { useEffect, useId, useRef } from 'react'
 
 export type PawMood = 'idle' | 'hit' | 'miss' | 'complete' | 'won'
 
-const PAW_SHAPES = (
+const PAW = (
   <>
     <ellipse cx="27" cy="50" rx="11" ry="14" transform="rotate(-18 27 50)" />
     <ellipse cx="47" cy="27" rx="11" ry="15" transform="rotate(-6 47 27)" />
@@ -16,6 +17,15 @@ const PAW_SHAPES = (
     <path d="M60 55c13 0 29 18 29 31 0 10-7 15-15 15-6 0-9-3-14-3s-8 3-14 3c-8 0-15-5-15-15 0-13 16-31 29-31z" />
   </>
 )
+
+// Aspecte «Codi Secret»: una bateria en lloc de la petjada.
+const BATTERY = (
+  <>
+    <rect x="48" y="6" width="24" height="12" rx="3" />
+    <rect x="30" y="16" width="60" height="98" rx="12" />
+  </>
+)
+const PAW_SHAPES = SKIN.id === 'codi-secret' ? BATTERY : PAW
 
 // Animacions amb la Web Animations API: es poden repetir sense desmuntar l'SVG,
 // així el nivell del líquid continua pujant suaument.
@@ -58,7 +68,7 @@ export function PawMeter({ frac, mood = 'idle', bump = 0, size = 150 }: { frac: 
     <div className="paw-meter" style={{ width: size, height: size }}>
       {(mood === 'complete' || mood === 'won') && <span key={bump} className="paw-wave" aria-hidden="true" />}
       <div ref={ref} className="paw-body">
-        <svg viewBox="0 0 120 120" role="img" aria-label={`Petjada plena al ${Math.round(frac * 100)}%`}>
+        <svg viewBox="0 0 120 120" role="img" aria-label={`${SKIN.token.one === 'petjada' ? 'Petjada plena' : 'Bateria carregada'} al ${Math.round(frac * 100)}%`}>
           <defs>
             <clipPath id={`paw-${id}`}>{PAW_SHAPES}</clipPath>
           </defs>

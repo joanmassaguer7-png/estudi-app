@@ -1,0 +1,37 @@
+import type { Skin } from './types'
+
+/** L'aspecte original: la Guada Vet i les mascotes de casa. */
+export const guada: Skin = {
+  id: 'guada',
+  appName: 'Estudi',
+  dbName: 'estudi-app',
+  storagePrefix: 'estudi-app',
+  themeColors: { light: '#1f6b5c', dark: '#16201c' },
+  mascots: [
+    { id: 'cheto', name: 'Cheto', species: 'gat', day: 'Dilluns', short: 'Dl', description: 'Gat taronja atigrat' },
+    { id: 'kira', name: 'Kira', species: 'gos', female: true, day: 'Dimarts', short: 'Dt', description: 'American staffordshire marró clar' },
+    { id: 'lambo', name: 'Lambo', species: 'gat', day: 'Dimecres', short: 'Dc', description: 'Gat negre d’ulls grocs' },
+    { id: 'duke', name: 'Duke', species: 'gos', day: 'Dijous', short: 'Dj', description: 'American staffordshire atigrat' },
+    { id: 'olaf', name: 'Olaf', species: 'gat', day: 'Divendres', short: 'Dv', description: 'Gat siamès d’ulls blaus' },
+    { id: 'ais', name: 'Ais', species: 'gos', female: true, day: 'Dissabte', short: 'Ds', description: 'Gossa blanca' },
+    { id: 'teo', name: 'Teo', species: 'gat', day: 'Diumenge', short: 'Dg', description: 'Gat siamès blanc' },
+  ],
+  guide: { withArticle: 'la Guada Vet', WithArticle: 'La Guada Vet', name: 'Guada', of: 'de la Guada Vet' },
+  nameSetup: {
+    hello: 'Hola! Soc la Guada Vet.',
+    ask: 'T’acompanyaré mentre estudies. Com et dius?',
+    nice: (n) => `Encantada, ${n}!`,
+    after: 'Som-hi, que tenim molta feina a la clínica.',
+  },
+  treat: () => 'la galeta',
+  groupTreat: 'la galeta',
+  groupTreatA: 'una galeta',
+  crew: 'les mascotes',
+  token: { one: 'petjada', many: 'petjades', parts: 'el coixinet, i després els dits' },
+  demoTopics: [
+    { n: '1', t: 'La clínica veterinària', subs: ['1.1 La clínica i les seves àrees', '1.2 El recorregut del pacient'] },
+    { n: '2', t: 'Recepció i atenció al client', subs: ['2.1 Imatge i comunicació', '2.2 Fitxa clínica i cites'] },
+  ],
+  tutorial: {},
+  welcome: 'Soc la Guada Vet. En pocs minuts sabràs fer-ho tot.',
+}

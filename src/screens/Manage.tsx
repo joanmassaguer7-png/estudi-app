@@ -19,7 +19,8 @@ import { samplePackage } from '../data/sample'
 import type { Navigate } from '../nav'
 import { Modal, ScreenHeader, useToast } from '../components/ui'
 import { ReminderCard } from '../components/ReminderCard'
-import { Guada } from '../components/Guada'
+import { Guide } from '../components/Guide'
+import { SKIN } from '../skins'
 import { NameCard } from '../components/NameCard'
 import { BACKUP_EMAIL_KEY, LAST_BACKUP_KEY, useAppSettings } from '../data/hooks'
 import { useInstallPrompt } from '../pwa'
@@ -138,9 +139,9 @@ export function Manage({ courseId, go, welcome = false }: { courseId?: string; g
 
       {!welcome && (
         <button className="tut-manage" onClick={() => go({ name: 'tutorial' })}>
-          <Guada mood="hola" size={56} />
+          <Guide mood="hola" size={56} />
           <span>
-            <strong>Tutorial amb la Guada Vet</strong>
+            <strong>Tutorial amb {SKIN.guide.withArticle}</strong>
             <small>Aprèn a fer servir l’app, de bàsic a avançat</small>
           </span>
         </button>
@@ -289,7 +290,9 @@ export function Manage({ courseId, go, welcome = false }: { courseId?: string; g
       {!courses.some((c) => c.id === samplePackage.course.id) && (
         <section className="card">
           <h2>Curs de mostra</h2>
-          <p className="muted small">3 temes i 24 preguntes per provar l’aplicació.</p>
+          <p className="muted small">
+            {samplePackage.syllabus?.topics.length ?? 0} temes i {samplePackage.questions.length} preguntes per provar l’aplicació.
+          </p>
           <button className="secondary-btn" onClick={loadSample}>
             Carregar curs de mostra
           </button>

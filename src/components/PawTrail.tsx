@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
+import { SKIN } from '../skins'
 import type { PawMood } from './PawMeter'
 
 // Rastre de petjades del Trivial.
@@ -21,7 +22,7 @@ interface Part {
 
 // Ordre d'ompliment: coixinet, dits centrals i dits exteriors.
 // Així, amb pocs subtemes, la petjada ja es reconeix.
-const PARTS: Part[] = [
+const PAW_PARTS: Part[] = [
   {
     shape: <path d="M60 55c13 0 29 18 29 31 0 10-7 15-15 15-6 0-9-3-14-3s-8 3-14 3c-8 0-15-5-15-15 0-13 16-31 29-31z" />,
     top: 55,
@@ -34,6 +35,21 @@ const PARTS: Part[] = [
   { shape: <ellipse cx="27" cy="50" rx="11" ry="14" transform="rotate(-18 27 50)" />, top: 36, bottom: 64, label: [27, 53] },
   { shape: <ellipse cx="93" cy="50" rx="11" ry="14" transform="rotate(18 93 50)" />, top: 36, bottom: 64, label: [93, 53] },
 ]
+// Aspecte «Codi Secret»: una bateria que es carrega cel·la a cel·la, de baix a dalt.
+const cell = (i: number): Part => {
+  const bottom = 104 - i * 16
+  const top = bottom - 14
+  return { shape: <rect x="40" y={top} width="40" height="14" rx="3" />, top, bottom, label: [60, top + 7.5] }
+}
+const BATTERY_PARTS: Part[] = [0, 1, 2, 3, 4].map(cell)
+const BATTERY_SHELL = (
+  <g className="battery-shell">
+    <rect x="49" y="9" width="22" height="10" rx="3" />
+    <rect x="33" y="17" width="54" height="94" rx="10" />
+  </g>
+)
+
+const PARTS: Part[] = SKIN.id === 'codi-secret' ? BATTERY_PARTS : PAW_PARTS
 const PER_PAW = PARTS.length
 
 const MOTIONS: Partial<Record<PawMood, Keyframe[]>> = {
@@ -129,6 +145,7 @@ function Paw({
       {mood === 'complete' && bump > 0 && <span key={bump} className="paw-wave" aria-hidden="true" />}
       <div ref={ref} className="paw-body" style={{ rotate: `${tilt}deg` }}>
         <svg viewBox="0 0 120 120" role="img" aria-label={describe(subs, hits, needed)}>
+          {SKIN.id === 'codi-secret' && BATTERY_SHELL}
           {PARTS.map((part, i) => {
             const sub = subs[i]
             if (!sub) {

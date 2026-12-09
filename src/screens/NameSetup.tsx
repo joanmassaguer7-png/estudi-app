@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { Guada } from '../components/Guada'
+import { Guide } from '../components/Guide'
+import { SKIN } from '../skins'
 import { BirthdayPicker } from '../components/BirthdayPicker'
 import { saveProfile, validBirthday, type Birthday } from '../data/birthday'
 
@@ -28,17 +29,17 @@ export function NameSetup({ initial = '', onSaved }: { initial?: string; onSaved
   return (
     <div className="screen name-setup">
       <div className="name-hero">
-        <Guada mood={saved ? 'content' : 'hola'} talking={false} size={150} />
+        <Guide mood={saved ? 'content' : 'hola'} talking={false} size={150} />
         <div key={saved ? 'ok' : 'ask'} className="name-bubble">
           {saved ? (
             <>
-              <strong>Encantada, {saved}!</strong>
-              <span>Som-hi, que tenim molta feina a la clínica.</span>
+              <strong>{SKIN.nameSetup.nice(saved)}</strong>
+              <span>{SKIN.nameSetup.after}</span>
             </>
           ) : (
             <>
-              <strong>Hola! Soc la Guada Vet.</strong>
-              <span>T’acompanyaré mentre estudies. Com et dius?</span>
+              <strong>{SKIN.nameSetup.hello}</strong>
+              <span>{SKIN.nameSetup.ask}</span>
             </>
           )}
         </div>

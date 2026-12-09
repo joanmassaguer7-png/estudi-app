@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { getSetting, setSetting } from '../data/db'
-import { Guada } from '../components/Guada'
+import { Guide } from '../components/Guide'
+import { SKIN } from '../skins'
 import { PawIcon } from '../components/icons'
 import { ScreenHeader } from '../components/ui'
 import { CHAPTERS, LEVELS, type Chapter } from '../tutorial/chapters'
@@ -52,9 +53,9 @@ export function Tutorial({ go, startAt }: { go: Navigate; startAt?: string }) {
 
   return (
     <div className="screen tutorial">
-      <ScreenHeader title="Tutorial amb la Guada" onBack={() => go({ name: 'home' })} />
+      <ScreenHeader title={`Tutorial amb ${SKIN.guide.withArticle}`} onBack={() => go({ name: 'home' })} />
       <div className="tut-intro">
-        <Guada mood={allDone ? 'content' : 'hola'} size={96} />
+        <Guide mood={allDone ? 'content' : 'hola'} size={96} />
         <p>
           {allDone
             ? `${name ? `${name}, j` : 'J'}a domines l’app! Pots repetir qualsevol capítol quan vulguis.`
@@ -132,7 +133,7 @@ function ChapterPlayer({ chapter, number, name, onExit, onFinish }: { chapter: C
     return (
       <div className="screen tutorial">
         <div className="tut-done">
-          <Guada mood="content" size={140} />
+          <Guide mood="content" size={140} />
           <h1>{name ? `Molt bé, ${name}!` : 'Molt bé!'}</h1>
           <p className="tut-done-sub">Capítol {number} completat</p>
           <p>{chapter.title}</p>
@@ -175,7 +176,7 @@ function ChapterPlayer({ chapter, number, name, onExit, onFinish }: { chapter: C
       </div>
 
       <div className="tut-talk">
-        <Guada mood={step.mood} talking={!typed} size={92} />
+        <Guide mood={step.mood} talking={!typed} size={92} />
         <SpeechBubble key={stepIdx} text={personalize(step.say, name)} onTyped={() => setTyped(true)} />
       </div>
       {step.task && (
@@ -235,7 +236,7 @@ function Diploma({ name }: { name: string }) {
       <span className="diploma-seal">
         <PawIcon size={34} />
       </span>
-      <h2>Diploma de la Guada Vet</h2>
+      <h2>Diploma {SKIN.guide.of}</h2>
       <p>{name ? `${name}, has` : 'Has'} completat tots els capítols del tutorial. Ja saps fer servir l’app de dalt a baix. Ara, a estudiar!</p>
       <div className="paw-confetti" aria-hidden="true">
         {Array.from({ length: 14 }, (_, i) => (

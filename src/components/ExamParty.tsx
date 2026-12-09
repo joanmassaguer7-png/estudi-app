@@ -1,4 +1,6 @@
 import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { SKIN } from '../skins'
+import { BadgeTreat } from './treats'
 import { mascotFace, withArticle, type Mascot } from '../data/mascots'
 import { examPartyMascots } from '../logic/party'
 import { useAppSettings } from '../data/hooks'
@@ -125,10 +127,10 @@ export function ExamParty({ pct, scoreText, onClose }: { pct: number; scoreText:
               ? all
                 ? 'Tota la colla està encantada. Moltes felicitats!'
                 : 'Estan encantats. Felicitats!'
-              : `${names(mascots).replace(/^./, (c) => c.toUpperCase())} ${all ? 'ha vingut' : 'han vingut'} a felicitar-te. Dona’ls una galeta per celebrar-ho.`}
+              : `${names(mascots).replace(/^./, (c) => c.toUpperCase())} ${all ? 'ha vingut' : 'han vingut'} a felicitar-te. Dona’ls ${SKIN.groupTreatA} per celebrar-ho.`}
           </p>
           <p className="treat-hint" aria-hidden={eating}>
-            {eating ? ' ' : 'Arrossega la galeta fins a les mascotes.'}
+            {eating ? ' ' : `Arrossega ${SKIN.groupTreat} fins ${SKIN.crew === 'els agents' ? 'als agents' : 'a les mascotes'}.`}
           </p>
           <button
             ref={biscuitRef}
@@ -139,9 +141,9 @@ export function ExamParty({ pct, scoreText, onClose }: { pct: number; scoreText:
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
             onKeyDown={onKeyDown}
-            aria-label="Donar la galeta a les mascotes i tancar"
+            aria-label={`Donar ${SKIN.groupTreat} a ${SKIN.crew} i tancar`}
           >
-            <PawBiscuit />
+            {SKIN.id === 'codi-secret' ? <BadgeTreat /> : <PawBiscuit />}
           </button>
         </div>
       </Modal>

@@ -1,30 +1,14 @@
-// Mascotes del Repàs diari: una per cada dia de la setmana.
-// Els dibuixos són a public/avisos/<id>-content.(svg|png) i <id>-trist.(svg|png).
-// Important: public/sw.js té una còpia d'aquesta taula per als avisos.
+// Mascotes del Repàs diari: una per cada dia de la setmana. Les defineix cada aspecte (src/skins).
+// Els dibuixos són a <carpeta de l'aspecte>/avisos/<id>-content.(svg|png) i <id>-trist.(svg|png).
+// Important: skin-sw.js de cada aspecte en té una còpia per als avisos del service worker.
 
-export type Species = 'gos' | 'gat'
+import { SKIN } from '../skins'
+import type { Mascot } from '../skins'
 
-export interface Mascot {
-  id: string
-  name: string
-  species: Species
-  /** Per als articles i adjectius: «en Duke està content», «la Kira està contenta». */
-  female?: boolean
-  day: string
-  short: string
-  description: string
-}
+export type { Mascot, Species } from '../skins'
 
-/** De dilluns a diumenge. */
-export const MASCOTS: Mascot[] = [
-  { id: 'cheto', name: 'Cheto', species: 'gat', day: 'Dilluns', short: 'Dl', description: 'Gat taronja atigrat' },
-  { id: 'kira', name: 'Kira', species: 'gos', female: true, day: 'Dimarts', short: 'Dt', description: 'American staffordshire marró clar' },
-  { id: 'lambo', name: 'Lambo', species: 'gat', day: 'Dimecres', short: 'Dc', description: 'Gat negre d’ulls grocs' },
-  { id: 'duke', name: 'Duke', species: 'gos', day: 'Dijous', short: 'Dj', description: 'American staffordshire atigrat' },
-  { id: 'olaf', name: 'Olaf', species: 'gat', day: 'Divendres', short: 'Dv', description: 'Gat siamès d’ulls blaus' },
-  { id: 'ais', name: 'Ais', species: 'gos', female: true, day: 'Dissabte', short: 'Ds', description: 'Gossa blanca' },
-  { id: 'teo', name: 'Teo', species: 'gat', day: 'Diumenge', short: 'Dg', description: 'Gat siamès blanc' },
-]
+/** De dilluns a diumenge (les de l'aspecte actiu). */
+export const MASCOTS: Mascot[] = SKIN.mascots
 
 /** La mascota d'un dia (getDay(): 0 = diumenge). */
 export function mascotFor(date = new Date()): Mascot {

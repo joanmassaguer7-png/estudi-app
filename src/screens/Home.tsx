@@ -22,7 +22,8 @@ import { WithArticle, adj, mascotFace, mascotFor, withArticle } from '../data/ma
 import { shareBackup } from '../data/package'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { getSetting } from '../data/db'
-import { Guada } from '../components/Guada'
+import { Guide } from '../components/Guide'
+import { SKIN } from '../skins'
 import { TUTORIAL_KEY, type TutorialState } from './Tutorial'
 import { CHAPTERS } from '../tutorial/chapters'
 import type { Navigate } from '../nav'
@@ -54,7 +55,7 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({})
   const [byExam, setByExam] = useState(() => {
     try {
-      return localStorage.getItem('estudi-app-temes-per-examen') === '1'
+      return localStorage.getItem(`${SKIN.storagePrefix}-temes-per-examen`) === '1'
     } catch {
       return false
     }
@@ -62,7 +63,7 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
   function setGrouping(v: boolean) {
     setByExam(v)
     try {
-      localStorage.setItem('estudi-app-temes-per-examen', v ? '1' : '0')
+      localStorage.setItem(`${SKIN.storagePrefix}-temes-per-examen`, v ? '1' : '0')
     } catch {
       /* sense emmagatzematge */
     }
@@ -299,12 +300,12 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
 
       {showTutorial && (
         <div className="tut-banner">
-          <Guada mood="hola" size={64} />
+          <Guide mood="hola" size={64} />
           <div>
             <strong>{tutorial.done.length === 0 ? `${settings?.name ? settings.name + ', t' : 'T'}’ensenyo com funciona l’app?` : 'Continuem el tutorial?'}</strong>
             <p>
               {tutorial.done.length === 0
-                ? 'Soc la Guada Vet. En pocs minuts sabràs fer-ho tot.'
+                ? SKIN.welcome
                 : `Portes ${tutorial.done.length} de ${CHAPTERS.length} capítols.`}
             </p>
             <button className="primary-btn small-btn" onClick={() => go({ name: 'tutorial' })}>
@@ -337,7 +338,7 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
             <span className="sign-title">Repàs diari</span>
             <span className="sign-sub">
               {dailyDone
-                ? `Fet avui. ${WithArticle(mascot)} ja té la seva galeta.`
+                ? `Fet avui. ${WithArticle(mascot)} ja té ${SKIN.treat(mascot).replace(/^(la|el) /, (a) => (a === 'la ' ? 'la seva ' : 'el seu '))}.`
                 : late
                   ? `${WithArticle(mascot)} està ${adj(mascot, 'trist')}: encara no l’has fet.`
                   : crowns.length > 0
@@ -509,7 +510,7 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
 
       <footer className="home-footer">
         <button className="tut-again" onClick={() => go({ name: 'tutorial', fromStart: true })}>
-          <Guada mood="hola" size={40} />
+          <Guide mood="hola" size={40} />
           <span>Repetir el tutorial</span>
         </button>
       </footer>

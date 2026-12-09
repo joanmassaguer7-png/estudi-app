@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from 'react'
+import { SKIN } from './skins'
 
 export type Theme = 'light' | 'dark'
-const KEY = 'estudi-app-tema'
-const COLORS: Record<Theme, string> = { light: '#1f6b5c', dark: '#16201c' }
+const KEY = `${SKIN.storagePrefix}-tema`
+const COLORS: Record<Theme, string> = SKIN.themeColors
 
 function stored(): Theme | null {
   try {
@@ -29,6 +30,8 @@ function apply(t: Theme) {
 
 /** S'executa abans de pintar l'app, perquè no hi hagi un flaix de color clar. */
 export function initTheme() {
+  document.documentElement.dataset.skin = SKIN.id
+  document.title = SKIN.appName
   apply(initial())
   // Si mai s'ha triat manualment, segueix el sistema.
   window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', (e) => {

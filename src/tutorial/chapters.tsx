@@ -16,6 +16,7 @@ import {
   DemoTest,
   DemoTrivial,
 } from './demos'
+import { SKIN } from '../skins'
 
 export type Level = 'Bàsic' | 'Intermedi' | 'Avançat'
 
@@ -37,7 +38,7 @@ export interface Chapter {
   steps: Step[]
 }
 
-export const CHAPTERS: Chapter[] = [
+const BASE: Chapter[] = [
   {
     id: 'hola',
     level: 'Bàsic',
@@ -161,5 +162,17 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
 ]
+
+/** Els capítols amb els textos de l'aspecte actiu (vegeu src/skins). */
+export const CHAPTERS: Chapter[] = BASE.map((c) => {
+  const o = SKIN.tutorial[c.id]
+  if (!o) return c
+  return {
+    ...c,
+    title: o.title ?? c.title,
+    summary: o.summary ?? c.summary,
+    steps: c.steps.map((s, i) => ({ ...s, say: o.steps?.[i]?.say ?? s.say, task: s.task && (o.steps?.[i]?.task ?? s.task) })),
+  }
+})
 
 export const LEVELS: Level[] = ['Bàsic', 'Intermedi', 'Avançat']
