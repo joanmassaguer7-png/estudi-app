@@ -373,7 +373,13 @@ h2 + .plain-list, h2 + .subtopic-list { margin-top: 12px; }
 @keyframes letter-pop { from { transform: scale(0.6); } }
 .option-text { line-height: 1.35; }
 
-.test-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 22px; }
+.test-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.test-bar {
+  position: sticky; bottom: 0; z-index: 5; display: grid; gap: 10px;
+  margin: 18px -18px 0; padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+  background: var(--sage); box-shadow: 0 -8px 18px -12px rgb(0 0 0 / 30%);
+}
+.test-bar .primary-btn.wide { margin: 0; }
 .q-index { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; justify-content: center; }
 .q-dot {
   width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--ink); background: var(--surface);
@@ -1345,3 +1351,7 @@ h2 + .plain-list, h2 + .subtopic-list { margin-top: 12px; }
 .import-new-name { flex: 1; min-width: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; }
 .empty-course { display: flex; gap: 14px; align-items: flex-start; }
 .empty-course > div { display: grid; gap: 10px; justify-items: start; }
+
+/* Pestanya General: temes separats per assignatura */
+.course-group + .course-group { margin-top: 6px; }
+.course-group-title { font-size: 0.95rem; font-weight: 800; color: var(--muted); margin: 14px 2px 8px; }

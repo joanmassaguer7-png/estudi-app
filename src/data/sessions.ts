@@ -1,4 +1,4 @@
-import { db, newId } from './db'
+import { db, GENERAL_ID, newId } from './db'
 import type { Attempt, Question, StudyMode, TestSession } from './types'
 
 /** Guarda un test acabat i un intent per cada pregunta. Retorna l'id del test. */
@@ -11,10 +11,17 @@ export async function saveFinishedTest(
   startedAt: string,
 ): Promise<string> {
   const sessionId = newId()
+  // Des de la pestanya General: cada intent va a l'assignatura de la seva pregunta. El test es queda a
+  // l'assignatura si totes les preguntes en són; si en barreja (o és el Repàs diari de General), va a General.
+  const general = courseId === GENERAL_ID
+  if (general && mode !== 'repas-diari') {
+    const own = new Set(questions.map((q) => q.courseId))
+    if (own.size === 1) courseId = [...own][0]
+  }
   const now = new Date().toISOString()
   const attempts: Attempt[] = questions.map((q, i) => ({
     id: newId(),
-    courseId,
+    courseId: general ? q.courseId : courseId,
     sessionId,
     questionId: q.id,
     topicId: q.topicId,

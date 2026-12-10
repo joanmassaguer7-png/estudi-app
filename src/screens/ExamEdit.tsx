@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { CourseData } from '../data/hooks'
 import type { Navigate } from '../nav'
-import { db, newId } from '../data/db'
+import { db, isGeneral, newId } from '../data/db'
 import type { Exam, ExamQuestion } from '../data/types'
 import { ScreenHeader, useToast } from '../components/ui'
 import { compressPhoto } from '../data/photos'
@@ -131,6 +131,8 @@ export function ExamEdit({ examId, data, go }: { examId?: string; data: CourseDa
         })),
       updatedAt: new Date().toISOString(),
     }
+    // Creat des de la pestanya General: l'examen va a l'assignatura del seu primer tema.
+    if (isGeneral(clean.courseId)) clean.courseId = data.topics.find((t) => clean.topicIds.includes(t.id))?.courseId ?? data.topics[0]?.courseId ?? clean.courseId
     await db.exams.put(clean)
     const pct = clean.score === null ? null : clean.score / clean.maxScore
     const celebrate = pct !== null && pct >= 0.5 && pct !== savedPct

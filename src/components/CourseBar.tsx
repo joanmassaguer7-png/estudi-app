@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { createCourse, db, setActiveCourse } from '../data/db'
+import { createCourse, db, GENERAL_ID, setActiveCourse } from '../data/db'
 import { dayKey } from '../logic/daily'
 import { SKIN } from '../skins'
 import { Modal, useToast } from './ui'
@@ -33,6 +33,21 @@ export function CourseBar({ courseId }: { courseId: string }) {
   return (
     <>
       <nav className="course-bar" aria-label={SKIN.course.many}>
+        {info.courses.length > 1 && (
+          <button
+            className={`course-chip general ${courseId === GENERAL_ID ? 'on' : ''}`}
+            onClick={() => setActiveCourse(GENERAL_ID)}
+            aria-pressed={courseId === GENERAL_ID}
+            title={`Totes les ${SKIN.course.many} juntes`}
+          >
+            General
+            {info.done.has(GENERAL_ID) && (
+              <span className="course-done" aria-label="Repàs diari fet avui">
+                ✓
+              </span>
+            )}
+          </button>
+        )}
         {info.courses.map((c) => (
           <button
             key={c.id}

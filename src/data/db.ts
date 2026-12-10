@@ -54,6 +54,13 @@ export async function setSetting(key: string, value: unknown) {
 
 export const crownsKey = (courseId: string) => `corones:${courseId}`
 export const ACTIVE_COURSE_KEY = 'curs-actiu'
+/**
+ * Pestanya «General»: totes les assignatures juntes, com si fossin un sol curs.
+ * Té el seu Repàs diari i les seves corones; els intents es guarden amb el curs real de cada pregunta,
+ * així també compten a les estadístiques de cada assignatura.
+ */
+export const GENERAL_ID = '*'
+export const isGeneral = (courseId: string | undefined) => courseId === GENERAL_ID
 
 /** Identificador únic. crypto.randomUUID només existeix en contextos segurs (https/localhost). */
 export function newId(): string {

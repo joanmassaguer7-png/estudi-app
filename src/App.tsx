@@ -3,7 +3,7 @@ import { CourseBar } from './components/CourseBar'
 import { SKIN } from './skins'
 import { EmptyCourse } from './screens/EmptyCourse'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ACTIVE_COURSE_KEY, db } from './data/db'
+import { ACTIVE_COURSE_KEY, db, GENERAL_ID } from './data/db'
 import { useAppSettings, useCourseData } from './data/hooks'
 import type { Screen } from './nav'
 import { Home } from './screens/Home'
@@ -38,6 +38,7 @@ export default function App() {
   // Curs actiu: el guardat a la configuració o, si no n'hi ha, el primer que existeixi.
   const courseId = useLiveQuery(async () => {
     const saved = (await db.settings.get(ACTIVE_COURSE_KEY))?.value as string | undefined
+    if (saved === GENERAL_ID && (await db.courses.count()) > 1) return saved
     if (saved && (await db.courses.get(saved))) return saved
     return (await db.courses.toCollection().first())?.id ?? ''
   }, [])
@@ -139,7 +140,7 @@ export default function App() {
       case 'history':
         return <History data={data!} go={go} />
       case 'manage':
-        return <Manage courseId={courseId!} go={go} />
+        return <Manage courseId={courseId === GENERAL_ID ? undefined : courseId!} go={go} back />
       case 'tutorial':
         return <Tutorial go={go} startAt={screen.fromStart ? CHAPTERS[0].id : undefined} />
       case 'stats':

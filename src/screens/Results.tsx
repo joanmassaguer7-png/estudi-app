@@ -167,7 +167,7 @@ export function Review({ sessionId, onlyErrors, go }: { sessionId: string; onlyE
             {chosen === null && <p className="muted">No la vas respondre.</p>}
             {q.explanation && <p className="explanation">{q.explanation}</p>}
             {q.source && <p className="source">Font: {q.source}</p>}
-            <ReportButton question={q} courseId={s.courseId} />
+            <ReportButton question={q} courseId={q.courseId || s.courseId} />
           </article>
         )
       })}

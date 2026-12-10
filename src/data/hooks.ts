@@ -1,6 +1,6 @@
 import type { Birthday } from './birthday'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { crownsKey, db } from './db'
+import { crownsKey, db, GENERAL_ID } from './db'
 import { DEFAULT_REMINDER, REMINDER_KEY, type ReminderSettings } from './reminder'
 
 // useLiveQuery torna a executar la consulta automàticament cada vegada que
@@ -9,6 +9,7 @@ import { DEFAULT_REMINDER, REMINDER_KEY, type ReminderSettings } from './reminde
 export function useCourseData(courseId: string | undefined) {
   return useLiveQuery(async () => {
     if (!courseId) return undefined
+    if (courseId === GENERAL_ID) return loadGeneral()
     const [course, topics, subtopics, allQuestions, attempts, sessions, crownsRow, allDaily] = await Promise.all([
       db.courses.get(courseId),
       db.topics.where('courseId').equals(courseId).sortBy('order'),
@@ -31,7 +32,42 @@ export function useCourseData(courseId: string | undefined) {
   }, [courseId])
 }
 
-export type CourseData = NonNullable<ReturnType<typeof useCourseData>>
+/** Totes les assignatures juntes, per a la pestanya «General» (temes reals, ordenats per assignatura). */
+async function loadGeneral() {
+  const [courses, topics, subtopics, allQuestions, attempts, sessions, crownsRow] = await Promise.all([
+    db.courses.toArray(),
+    db.topics.toArray(),
+    db.subtopics.toArray(),
+    db.questions.toArray(),
+    db.attempts.toArray(),
+    db.sessions.reverse().sortBy('finishedAt'),
+    db.settings.get(crownsKey(GENERAL_ID)),
+  ])
+  const sorted = courses.sort((a, b) => a.title.localeCompare(b.title, 'ca'))
+  const rank = new Map(sorted.map((c, i) => [c.id, i]))
+  const byCourse = <T extends { courseId: string; order: number }>(a: T, b: T) => (rank.get(a.courseId) ?? 0) - (rank.get(b.courseId) ?? 0) || a.order - b.order
+  topics.sort(byCourse)
+  subtopics.sort(byCourse)
+  const topicIds = new Set(topics.map((t) => t.id))
+  const course = { id: GENERAL_ID, title: 'General', description: '', contentVersion: 0, updatedAt: '' }
+  const allDaily = sessions.filter((s) => s.mode === 'repas-diari')
+  return {
+    course,
+    topics,
+    subtopics,
+    questions: allQuestions.filter((q) => q.difficulty !== 4),
+    extraQuestions: allQuestions.filter((q) => q.difficulty === 4),
+    attempts,
+    // El Repàs diari de cada assignatura no és el de la pestanya General: només compten els d'aquí.
+    sessions: sessions.filter((s) => s.mode !== 'repas-diari' || s.courseId === GENERAL_ID),
+    crowns: ((crownsRow?.value as string[] | undefined) ?? []).filter((id) => topicIds.has(id)),
+    allDaily,
+    /** Nom de l'assignatura de cada tema, per agrupar-los. */
+    courseTitles: Object.fromEntries(sorted.map((c) => [c.id, c.title])) as Record<string, string>,
+  }
+}
+
+export type CourseData = NonNullable<ReturnType<typeof useCourseData>> & { courseTitles?: Record<string, string> }
 
 /**
  * Totes les assignatures juntes, per a les estadístiques generals.

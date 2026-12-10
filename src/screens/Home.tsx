@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { crownsKey, setSetting } from '../data/db'
 import type { CourseData } from '../data/hooks'
 import {
@@ -34,13 +34,13 @@ import { setTheme, useTheme } from '../theme'
 import { BirthdayParty } from '../components/BirthdayParty'
 import { BIRTHDAY_SEEN_KEY, isBirthday } from '../data/birthday'
 import { ProgressBar, useToast } from '../components/ui'
-import { db } from '../data/db'
+import { db, isGeneral } from '../data/db'
 import { compareExam, examScoreLabel, formatExamDate, formatScore, splitExams } from '../logic/exams'
 
 export function Home({ data, go }: { data: CourseData; go: Navigate }) {
   const theme = useTheme()
   const { course, topics, questions, attempts, sessions, crowns } = data
-  const exams = useLiveQuery(() => db.exams.where('courseId').equals(course.id).toArray(), [course.id]) ?? []
+  const exams = useLiveQuery(() => (isGeneral(course.id) ? db.exams.toArray() : db.exams.where('courseId').equals(course.id).toArray()), [course.id]) ?? []
   const lastExam = [...exams].filter((e) => e.score !== null).sort((a, b) => b.date.localeCompare(a.date))[0]
   const lastCmp = lastExam ? compareExam(lastExam, attempts) : null
   const examsLine = !exams.length
@@ -491,7 +491,7 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
             ))}
           </div>
         ) : (
-          <div className="topic-grid">{visibleTopics.map(topicCard)}</div>
+          <TopicsByCourse topics={visibleTopics} titles={data.courseTitles} card={topicCard} />
         )}
       </section>
 
@@ -577,5 +577,21 @@ function WeekStrip() {
         </li>
       ))}
     </ol>
+  )
+}
+
+/** Llista de temes; a la pestanya General, separats per assignatura (els números es repeteixen). */
+function TopicsByCourse({ topics, titles, card }: { topics: CourseData['topics']; titles?: Record<string, string>; card: (t: CourseData['topics'][number]) => ReactNode }) {
+  if (!titles) return <div className="topic-grid">{topics.map(card)}</div>
+  const ids = [...new Set(topics.map((t) => t.courseId))]
+  return (
+    <>
+      {ids.map((id) => (
+        <div key={id} className="course-group">
+          <h3 className="course-group-title">{titles[id] ?? ''}</h3>
+          <div className="topic-grid">{topics.filter((t) => t.courseId === id).map(card)}</div>
+        </div>
+      ))}
+    </>
   )
 }

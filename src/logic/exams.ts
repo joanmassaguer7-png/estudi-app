@@ -1,3 +1,4 @@
+import { SKIN } from '../skins'
 import type { Attempt, Exam, ExamQuestion, Question, Topic } from '../data/types'
 
 export interface TopicAverage {
@@ -128,14 +129,16 @@ const LETTERS = 'ABCDEFGH'
  * Text amb tots els exàmens i les seves preguntes, pensat per enviar-lo a Claude perquè
  * adapti el generador de preguntes a l'estil dels exàmens reals.
  */
-export function examsReport(exams: Exam[], topics: Topic[], attempts: Attempt[], courseTitle: string): string {
+export function examsReport(exams: Exam[], topics: Topic[], attempts: Attempt[], courseTitle: string, courseTitles?: Record<string, string>): string {
   const tname = (id: string | null) => {
     const t = topics.find((x) => x.id === id)
     return t ? `Tema ${t.number}. ${t.title}` : 'Tema no indicat'
   }
   const lines: string[] = [
     `EXÀMENS REALS · ${courseTitle}`,
-    `Exportat el ${new Date().toLocaleDateString('ca-ES')} des de l’app d’estudi.`,
+    `Exportat el ${new Date().toLocaleDateString('ca-ES')} des de l’app «${SKIN.appName}».`,
+    // Perquè Claude sàpiga de quin perfil d'estil és (cada app i cada assignatura té el seu i no es barregen).
+    `Perfil: ${SKIN.id} / ${courseTitles ? [...new Set(exams.map((e) => courseTitles[e.courseId] ?? e.courseId))].join(' + ') : courseTitle}`,
     'Format: estudi-app/examens (versió 1). Per a Claude: fes servir aquestes preguntes per ajustar l’estil, la dificultat i els temes de les preguntes generades.',
     '',
   ]
@@ -143,6 +146,7 @@ export function examsReport(exams: Exam[], topics: Topic[], attempts: Attempt[],
     const c = compareExam(e, attempts)
     lines.push('════════════════════════════════════════')
     lines.push(`EXAMEN: ${e.title}`)
+    if (courseTitles) lines.push(`Assignatura: ${courseTitles[e.courseId] ?? e.courseId}`)
     lines.push(`Data: ${formatExamDate(e.date)}`)
     lines.push(`Nota: ${examScoreLabel(e)}${c.examPct !== null ? ` (${Math.round(c.examPct * 100)} %)` : ''}`)
     lines.push(`Temes: ${e.topicIds.map(tname).join(' · ') || 'no indicats'}`)

@@ -8,7 +8,7 @@
 
 importScripts('./skin-sw.js')
 const SKIN = self.SKIN_SW
-const VERSION = 'v18'
+const VERSION = 'v19'
 const CACHE = `${SKIN.cachePrefix}-${VERSION}`
 const LATE_AFTER_MIN = 120
 const MASCOTS = SKIN.mascots
@@ -107,7 +107,8 @@ async function maybeRemind() {
   }
   const doneIds = new Set(sessions.filter((s) => s.mode === 'repas-diari' && dayKey(new Date(s.finishedAt)) === today).map((s) => s.courseId))
   const pendingCourses = withQuestions.filter((c) => !doneIds.has(c.id))
-  if (withQuestions.length === 0 || pendingCourses.length === 0) return db.close()
+  // El Repàs diari de la pestanya General ja inclou totes les assignatures.
+  if (withQuestions.length === 0 || pendingCourses.length === 0 || doneIds.has('*')) return db.close()
   // Si n'hi ha més d'un, l'avís diu quins falten.
   const which = withQuestions.length > 1 ? ` Et falta: ${pendingCourses.map((c) => c.title).join(', ').replace(/, ([^,]*)$/, ' i $1')}.` : ''
 

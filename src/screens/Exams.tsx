@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { CourseData } from '../data/hooks'
 import type { Navigate } from '../nav'
-import { db } from '../data/db'
+import { db, isGeneral } from '../data/db'
 import type { Exam } from '../data/types'
 import { shareTextFile } from '../data/package'
 import { ScreenHeader, useToast } from '../components/ui'
@@ -14,7 +14,7 @@ const pct = (x: number) => `${Math.round(x * 100)} %`
 /** Llista d'exàmens reals: nota, comparació amb els tests i accés a practicar-ne les preguntes. */
 export function Exams({ data, go }: { data: CourseData; go: Navigate }) {
   const toast = useToast()
-  const exams = useLiveQuery(() => db.exams.where('courseId').equals(data.course.id).toArray(), [data.course.id])
+  const exams = useLiveQuery(() => (isGeneral(data.course.id) ? db.exams.toArray() : db.exams.where('courseId').equals(data.course.id).toArray()), [data.course.id])
   if (!exams) return null
   // Primer els pendents (el més proper primer) i després els fets (el més recent primer).
   const sorted = [
@@ -38,7 +38,7 @@ export function Exams({ data, go }: { data: CourseData; go: Navigate }) {
   }
 
   async function sendToClaude() {
-    const text = examsReport(exams!, data.topics, data.attempts, data.course.title)
+    const text = examsReport(exams!, data.topics, data.attempts, data.course.title, data.courseTitles)
     const photos = exams!.flatMap((e) => (e.photos ?? []).map((ph, i) => dataUrlToFile(ph.dataUrl, photoName(e, i))))
     const r = await shareTextFile(
       text,

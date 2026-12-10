@@ -14,7 +14,8 @@ export function Stats({ data: courseData, go }: { data: CourseData; go: Navigate
   const general = useGeneralData()
   const [view, setView] = useState<'curs' | 'general'>('curs')
   const many = (general?.courseCount ?? 0) > 1
-  const isGeneral = many && view === 'general' && !!general
+  const onGeneralTab = courseData.course.id === '*'
+  const isGeneral = !!general && (onGeneralTab || (many && view === 'general'))
   const data = isGeneral ? general : courseData
   const { topics, subtopics, questions, attempts, sessions } = data
   const ov = useMemo(() => overview(attempts, sessions), [attempts, sessions])
@@ -46,7 +47,7 @@ export function Stats({ data: courseData, go }: { data: CourseData; go: Navigate
   return (
     <div className="screen stats">
       <ScreenHeader title="Estadístiques" onBack={() => go({ name: 'home' })} />
-      {many && (
+      {many && !onGeneralTab && (
         <div className="seg topic-view" role="group" aria-label="Quines estadístiques">
           <button className={isGeneral ? 'on' : ''} onClick={() => setView('general')} aria-pressed={isGeneral}>
             General

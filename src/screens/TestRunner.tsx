@@ -74,15 +74,6 @@ export function TestRunner({ courseId, test, go }: { courseId: string; test: Pla
       </div>
       </div>
 
-      <div className="test-nav">
-        <button className="secondary-btn" onClick={() => dispatch({ type: 'prev' })} disabled={state.index === 0}>
-          Anterior
-        </button>
-        <button className="secondary-btn" onClick={() => dispatch({ type: 'next' })} disabled={isLast}>
-          Següent
-        </button>
-      </div>
-
       {/* Índex: número = visitada, ? = encara no vista. Només es pot saltar a les visitades. */}
       <nav className="q-index" aria-label="Índex de preguntes">
         {test.questions.map((_, i) => {
@@ -102,9 +93,20 @@ export function TestRunner({ courseId, test, go }: { courseId: string; test: Pla
         })}
       </nav>
 
-      <button className="primary-btn wide" disabled={!canFinish(state) || saving} onClick={onFinishClick}>
-        Finalitzar test
-      </button>
+      {/* Barra fixa a baix: Anterior/Següent i Finalitzar sempre a la vista, també als mòbils petits. */}
+      <div className="test-bar">
+        <div className="test-nav">
+          <button className="secondary-btn" onClick={() => dispatch({ type: 'prev' })} disabled={state.index === 0}>
+            Anterior
+          </button>
+          <button className="secondary-btn" onClick={() => dispatch({ type: 'next' })} disabled={isLast}>
+            Següent
+          </button>
+        </div>
+        <button className="primary-btn wide" disabled={!canFinish(state) || saving} onClick={onFinishClick}>
+          Finalitzar test
+        </button>
+      </div>
 
       {dialog === 'finish' && (
         <Modal onClose={() => setDialog('none')}>

@@ -27,7 +27,7 @@ import { useInstallPrompt } from '../pwa'
 
 type Kind = 'content' | 'progress' | 'backup'
 
-export function Manage({ courseId, go, welcome = false }: { courseId?: string; go: Navigate; welcome?: boolean }) {
+export function Manage({ courseId, go, welcome = false, back = false }: { courseId?: string; go: Navigate; welcome?: boolean; back?: boolean }) {
   const toast = useToast()
   const courses = useLiveQuery(() => db.courses.toArray(), []) ?? []
   const fileInput = useRef<HTMLInputElement>(null)
@@ -152,7 +152,7 @@ export function Manage({ courseId, go, welcome = false }: { courseId?: string; g
 
   return (
     <div className="screen">
-      <ScreenHeader title="Gestionar" onBack={courseId ? () => go({ name: 'home' }) : undefined} />
+      <ScreenHeader title="Gestionar" onBack={courseId || back ? () => go({ name: 'home' }) : undefined} />
 
       <input
         ref={fileInput}

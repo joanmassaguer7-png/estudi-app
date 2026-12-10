@@ -93,7 +93,14 @@ export function dailyCandidateTopics(topics: Topic[], crownIds: string[]): Topic
   const byRecent = [...topics].sort(
     (a, b) => b.createdAt.localeCompare(a.createdAt) || b.order - a.order,
   )
-  return byRecent.slice(0, DAILY_SIZE)
+  // Si hi ha temes de diverses assignatures (pestanya General), s'alternen: els més recents de cada una.
+  const courses = [...new Set(byRecent.map((t) => t.courseId))]
+  if (courses.length < 2) return byRecent.slice(0, DAILY_SIZE)
+  const queues = courses.map((c) => byRecent.filter((t) => t.courseId === c))
+  const out: Topic[] = []
+  for (let i = 0; out.length < DAILY_SIZE && queues.some((q) => q.length > i); i++)
+    for (const q of queues) if (q[i] && out.length < DAILY_SIZE) out.push(q[i])
+  return out
 }
 
 /**
