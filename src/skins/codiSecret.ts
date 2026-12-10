@@ -48,7 +48,7 @@ export const codiSecret: Skin = {
       title: 'Hola, soc en Gu-Ben!',
       steps: {
         0: { say: 'Hola, agent {nom}! Soc en Gu-Ben. Ningú no sap què hi ha sota aquest barret, però t’acompanyaré en la teva primera missió: aprendre a fer servir l’app.' },
-        1: { say: 'Aquí estudies per assignatures: a dalt de tot pots canviar d’assignatura o afegir-ne una. Cada una té temes, i cada tema té subtemes, com els expedients d’una investigació.' },
+        1: { say: 'Aquí estudies per assignatures. A dalt de tot tens una pestanya per a cada una i el botó per afegir-ne més. Cada assignatura té el seu Repàs diari, tests, errors i exàmens, i els seus temes i subtemes, com els expedients d’una investigació. Quan en tinguis dues, apareixerà també la pestanya General, amb totes juntes.' },
       },
     },
     mascotes: {
