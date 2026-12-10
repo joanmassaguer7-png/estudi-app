@@ -8,7 +8,7 @@
 
 importScripts('./skin-sw.js')
 const SKIN = self.SKIN_SW
-const VERSION = 'v19'
+const VERSION = 'v20'
 const CACHE = `${SKIN.cachePrefix}-${VERSION}`
 const LATE_AFTER_MIN = 120
 const MASCOTS = SKIN.mascots

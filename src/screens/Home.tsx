@@ -15,6 +15,11 @@ import {
   MAX_CROWNS,
   mastery,
   TOTAL_PER_TOPIC,
+  SUBJECT_PER_TOPIC,
+  TRIAL_SIZE,
+  buildTimeTrial,
+  trialRanking,
+  formatTime,
 } from '../logic/select'
 import { doneToday, planDaily, reminderPhase, streak } from '../logic/daily'
 import { BACKUP_SNOOZE_KEY, LAST_BACKUP_KEY, useAppSettings } from '../data/hooks'
@@ -29,7 +34,7 @@ import { TUTORIAL_KEY, type TutorialState } from './Tutorial'
 import { CHAPTERS } from '../tutorial/chapters'
 import type { Navigate } from '../nav'
 import type { Exam } from '../data/types'
-import { AlertIcon, BoltIcon, ChartIcon, CrownIcon, ExamIcon, GamepadIcon, GearIcon, MoonIcon, PawIcon, RepeatIcon, SearchIcon, SunIcon } from '../components/icons'
+import { AlertIcon, BoltIcon, ChartIcon, CrownIcon, ExamIcon, GamepadIcon, GearIcon, StackIcon, StopwatchIcon, MoonIcon, PawIcon, RepeatIcon, SearchIcon, SunIcon } from '../components/icons'
 import { setTheme, useTheme } from '../theme'
 import { BirthdayParty } from '../components/BirthdayParty'
 import { BIRTHDAY_SEEN_KEY, isBirthday } from '../data/birthday'
@@ -80,6 +85,10 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
     (sum, t) => sum + Math.min(TOTAL_PER_TOPIC, questions.filter((q) => q.topicId === t.id).length),
     0,
   )
+  const general = isGeneral(course.id)
+  const subjectTitle = general ? 'Test general' : `Test ${SKIN.course.the.startsWith('el ') ? 'del ' + SKIN.course.the.slice(3) : 'de ' + SKIN.course.the}`
+  const subjectCount = topics.reduce((sum, t) => sum + Math.min(SUBJECT_PER_TOPIC, questions.filter((q) => q.topicId === t.id).length), 0)
+  const best = trialRanking(sessions.filter((s) => s.courseId === course.id))[0]
   const overall = mastery(questions, attempts)
   const settings = useAppSettings()
   const reminder = settings?.reminder
@@ -156,6 +165,34 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
         mode: 'repas-total',
         title: 'Repàs total',
         description: `${TOTAL_PER_TOPIC} preguntes de cada tema, barrejades.`,
+        questions: qs,
+      },
+    })
+  }
+
+  function startSubject() {
+    const qs = buildTotalReview(topics, questions, Math.random, SUBJECT_PER_TOPIC)
+    if (qs.length === 0) return toast('Encara no hi ha preguntes.')
+    go({
+      name: 'pretest',
+      test: {
+        mode: 'assignatura',
+        title: subjectTitle,
+        description: `${SUBJECT_PER_TOPIC} preguntes de cada tema${general ? ' de totes les ' + SKIN.course.many : ''}, barrejades.`,
+        questions: qs,
+      },
+    })
+  }
+
+  function startTrial() {
+    const qs = buildTimeTrial(topics, crowns, questions, attempts)
+    if (qs.length === 0) return toast('Encara no hi ha preguntes.')
+    go({
+      name: 'pretest',
+      test: {
+        mode: 'contrarellotge',
+        title: 'Contrarellotge',
+        description: `${TRIAL_SIZE} preguntes dels temes del Repàs diari (${crowns.length > 0 ? 'els coronats' : 'els més nous'}). Fes tants encerts com puguis, tan de pressa com puguis.`,
         questions: qs,
       },
     })
@@ -398,6 +435,16 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
       )}
 
       <div className="mode-row">
+        <button className="mode-tile" onClick={startSubject}>
+          <StackIcon size={26} />
+          <span className="mode-title">{general ? 'Test general' : subjectTitle}</span>
+          <span className="mode-sub">{subjectCount} preguntes</span>
+        </button>
+        <button className="mode-tile trial-tile" onClick={startTrial}>
+          <StopwatchIcon size={26} />
+          <span className="mode-title">Contrarellotge</span>
+          <span className="mode-sub">{best ? `Rècord: ${best.correctCount}/${best.total} · ${formatTime(best.timeMs ?? 0)}` : `${TRIAL_SIZE} preguntes · 20 s`}</span>
+        </button>
         <button className="mode-tile" onClick={startTotal}>
           <RepeatIcon size={26} />
           <span className="mode-title">Repàs total</span>

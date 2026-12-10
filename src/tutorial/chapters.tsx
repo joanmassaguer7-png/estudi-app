@@ -113,12 +113,12 @@ const BASE: Chapter[] = [
     id: 'modes',
     level: 'Intermedi',
     title: 'Els altres modes',
-    summary: 'Repàs total, errors, Trivial i extra difícil',
+    summary: 'Test complet, contrarellotge, repàs total, errors, Trivial i extra difícil',
     demo: DemoModes,
     steps: [
-      { mood: 'explica', say: 'A més del Repàs diari, tens quatre maneres més d’estudiar. Cadascuna serveix per a un moment diferent.' },
-      { mood: 'explica', stage: 1, task: 'Toca els quatre modes', say: 'Toca’ls tots quatre per veure per a què serveixen.' },
-      { mood: 'content', stage: 1, say: 'El meu consell: Repàs diari cada dia, el test setmanal d’errors cada dilluns i Extra difícil quan vulguis posar-te a prova.' },
+      { mood: 'explica', say: 'A més del Repàs diari, tens sis maneres més d’estudiar. Cadascuna serveix per a un moment diferent.' },
+      { mood: 'explica', stage: 1, task: 'Toca els sis modes', say: 'Toca’ls tots sis per veure per a què serveixen.' },
+      { mood: 'content', stage: 1, say: 'El meu consell: Repàs diari cada dia, el test setmanal d’errors cada dilluns i Extra difícil o el Contrarellotge quan vulguis posar-te a prova.' },
     ],
   },
   {

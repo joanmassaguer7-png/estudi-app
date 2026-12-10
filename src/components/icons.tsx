@@ -113,3 +113,17 @@ export const ExamIcon = ({ size = 24, className }: P) => (
     <path d="M14 3v4h4M10 12l1.5 1.5L15 10M10 17h5" />
   </svg>
 )
+
+export const StopwatchIcon = ({ size = 24, className }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="13.5" r="7.5" />
+    <path d="M12 13.5V9.5M10 2.5h4M12 2.5V6M18.5 6.5l1.5-1.5" />
+  </svg>
+)
+
+export const StackIcon = ({ size = 24, className }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+    <path d="M12 3 21 7.5 12 12 3 7.5z" />
+    <path d="M3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5" />
+  </svg>
+)

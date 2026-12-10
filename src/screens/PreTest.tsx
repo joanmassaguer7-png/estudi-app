@@ -34,12 +34,21 @@ export function PreTest({ data, test, go }: { data: CourseData; test: PlannedTes
         ))}
       </ul>
 
+      {test.mode === 'contrarellotge' ? (
+        <div className="card soft">
+          <p>
+            Tens 20 segons per pregunta. En tocar una resposta passes a la següent, sense poder tornar enrere; si s’acaba
+            el temps, compta com a no encertada. Els punts són els encerts i, si empates, guanya el temps més curt.
+          </p>
+        </div>
+      ) : (
       <div className="card soft">
         <p>
           No sabràs si l’encertes fins al final. Pots tornar a les preguntes que ja has vist i canviar-ne la
           resposta. «Finalitzar test» s’activa quan arribes a l’última.
         </p>
       </div>
+      )}
 
       <button className="primary-btn wide" onClick={() => go({ name: 'test', test })}>
         Començar

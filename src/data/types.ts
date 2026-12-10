@@ -52,7 +52,7 @@ export interface Question {
   generation?: { source: string; createdAt: string; model?: string }
 }
 
-export type StudyMode = 'tema' | 'repas-diari' | 'repas-total' | 'errors' | 'trivial' | 'extra' | 'examens' | 'errors-setmanal'
+export type StudyMode = 'tema' | 'repas-diari' | 'repas-total' | 'errors' | 'trivial' | 'extra' | 'examens' | 'errors-setmanal' | 'assignatura' | 'contrarellotge'
 
 /** Un intent = una resposta (o no-resposta) a una pregunta dins d'un test. */
 export interface Attempt {
@@ -84,6 +84,9 @@ export interface TestSession {
   total: number
   /** Còpia de les preguntes tal com eren: permet revisar el test encara que el banc s'hagi actualitzat. */
   snapshot: Question[]
+  /** Contrarellotge: temps total de resposta (ms) i el de cada pregunta (màxim 20 s cadascuna). */
+  timeMs?: number
+  times?: number[]
 }
 
 /** Configuració guardada com a parells clau/valor. */

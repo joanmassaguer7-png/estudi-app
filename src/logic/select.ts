@@ -17,6 +17,11 @@ export interface QuestionStats {
 export const DAILY_SIZE = 10
 export const MAX_CROWNS = 10
 export const TOTAL_PER_TOPIC = 5
+/** Test d'assignatura: 10 preguntes de cada tema, barrejades. */
+export const SUBJECT_PER_TOPIC = 10
+/** Contrarellotge: 15 preguntes dels temes del Repàs diari, 20 segons per pregunta. */
+export const TRIAL_SIZE = 15
+export const TRIAL_SECONDS = 20
 export const TOPIC_TEST_SIZE = 10
 export const ERRORS_TEST_MAX = 20
 export const EXTRA_TEST_SIZE = 15
@@ -114,6 +119,7 @@ export function buildDailyReview(
   attempts: Attempt[],
   previousDailyIds: string[] = [],
   rng: Rng = Math.random,
+  size = DAILY_SIZE,
 ): Question[] {
   const avoid = new Set(previousDailyIds)
   const included = dailyCandidateTopics(topics, crownIds).filter((t) =>
@@ -124,7 +130,7 @@ export function buildDailyReview(
   const poolByTopic = new Map(included.map((t) => [t.id, questions.filter((q) => q.topicId === t.id)]))
   const slots = new Map(included.map((t) => [t.id, 0]))
   let remaining = Math.min(
-    DAILY_SIZE,
+    size,
     [...poolByTopic.values()].reduce((sum, p) => sum + p.length, 0),
   )
 
@@ -154,9 +160,9 @@ export function buildDailyReview(
 }
 
 /** Repàs total: 5 preguntes aleatòries de cada tema, tot barrejat. */
-export function buildTotalReview(topics: Topic[], questions: Question[], rng: Rng = Math.random): Question[] {
+export function buildTotalReview(topics: Topic[], questions: Question[], rng: Rng = Math.random, perTopic = TOTAL_PER_TOPIC): Question[] {
   const picked = topics.flatMap((t) =>
-    shuffle(questions.filter((q) => q.topicId === t.id), rng).slice(0, TOTAL_PER_TOPIC),
+    shuffle(questions.filter((q) => q.topicId === t.id), rng).slice(0, perTopic),
   )
   return shuffle(picked, rng)
 }
@@ -322,4 +328,29 @@ export function buildExtraTest(extra: Question[], base: Question[], attempts: At
     picked.push(...pickWeighted(hard, EXTRA_TEST_SIZE - picked.length, attempts, rng))
   }
   return shuffle(picked, rng)
+}
+
+/** Contrarellotge: 15 preguntes dels temes del Repàs diari (coronats o, si no n'hi ha, els 10 més nous). */
+export function buildTimeTrial(topics: Topic[], crownIds: string[], questions: Question[], attempts: Attempt[], rng: Rng = Math.random): Question[] {
+  return buildDailyReview(topics, crownIds, questions, attempts, [], rng, TRIAL_SIZE)
+}
+
+/** Classificació d'un contrarellotge: més encerts primer; si empaten, menys temps; si encara empaten, el primer fet. */
+export function trialRanking(sessions: TestSession[]): TestSession[] {
+  return sessions
+    .filter((s) => s.mode === 'contrarellotge')
+    .sort((a, b) => b.correctCount - a.correctCount || (a.timeMs ?? Infinity) - (b.timeMs ?? Infinity) || a.finishedAt.localeCompare(b.finishedAt))
+}
+
+/** 1r, 2n, 3r, 4t, 5è… */
+export function ordinal(n: number): string {
+  return `${n}${n === 1 || n === 3 ? 'r' : n === 2 ? 'n' : n === 4 ? 't' : 'è'}`
+}
+
+/** 83400 → «1:23,4» */
+export function formatTime(ms: number): string {
+  const tenths = Math.round(ms / 100)
+  const m = Math.floor(tenths / 600)
+  const s = Math.floor((tenths % 600) / 10)
+  return `${m}:${String(s).padStart(2, '0')},${tenths % 10}`
 }

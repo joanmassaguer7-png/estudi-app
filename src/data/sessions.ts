@@ -9,12 +9,13 @@ export async function saveFinishedTest(
   questions: Question[],
   answers: (number | null)[],
   startedAt: string,
+  timing?: { times: number[] },
 ): Promise<string> {
   const sessionId = newId()
   // Des de la pestanya General: cada intent va a l'assignatura de la seva pregunta. El test es queda a
   // l'assignatura si totes les preguntes en són; si en barreja (o és el Repàs diari de General), va a General.
   const general = courseId === GENERAL_ID
-  if (general && mode !== 'repas-diari') {
+  if (general && mode !== 'repas-diari' && mode !== 'contrarellotge') {
     const own = new Set(questions.map((q) => q.courseId))
     if (own.size === 1) courseId = [...own][0]
   }
@@ -45,6 +46,7 @@ export async function saveFinishedTest(
     correctCount: attempts.filter((a) => a.correct).length,
     total: questions.length,
     snapshot: questions,
+    ...(timing ? { times: timing.times, timeMs: timing.times.reduce((a, b) => a + b, 0) } : {}),
   }
   await db.transaction('rw', [db.sessions, db.attempts], async () => {
     await db.sessions.add(session)

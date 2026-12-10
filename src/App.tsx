@@ -10,6 +10,7 @@ import { Home } from './screens/Home'
 import { Manage } from './screens/Manage'
 import { PreTest } from './screens/PreTest'
 import { History, Review, Summary } from './screens/Results'
+import { TimeTrial } from './screens/TimeTrial'
 import { TestRunner } from './screens/TestRunner'
 import { TopicScreen } from './screens/Topic'
 import { TrivialGame, TrivialPick } from './screens/Trivial'
@@ -132,7 +133,11 @@ export default function App() {
       case 'pretest':
         return <PreTest data={data!} test={screen.test} go={go} />
       case 'test':
-        return <TestRunner courseId={courseId!} test={screen.test} go={go} />
+        return screen.test.mode === 'contrarellotge' ? (
+          <TimeTrial courseId={courseId!} test={screen.test} go={go} />
+        ) : (
+          <TestRunner courseId={courseId!} test={screen.test} go={go} />
+        )
       case 'summary':
         return <Summary data={data!} sessionId={screen.sessionId} celebrate={screen.celebrate} go={go} />
       case 'review':

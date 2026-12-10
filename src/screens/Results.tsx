@@ -6,9 +6,11 @@ import { TreatModal } from '../components/TreatModal'
 import { ReportButton } from '../components/ReportModal'
 import { db } from '../data/db'
 import type { CourseData } from '../data/hooks'
+import type { TestSession } from '../data/types'
 import type { Navigate } from '../nav'
 import { ScreenHeader } from '../components/ui'
 import { ResultRow } from './Home'
+import { formatTime, ordinal, trialRanking } from '../logic/select'
 
 const LETTERS = 'ABCDEFGH'
 const DIFFICULTY = { 1: 'Fàcil', 2: 'Mitjana', 3: 'Difícil', 4: 'Extra difícil' } as const
@@ -48,6 +50,8 @@ export function Summary({ data, sessionId, celebrate = false, go }: { data: Cour
           </span>
         </div>
       </div>
+
+      {s.mode === 'contrarellotge' && <TrialRanking session={s} />}
 
       <h2>Per tema</h2>
       <ul className="plain-list">
@@ -186,5 +190,51 @@ export function History({ data, go }: { data: CourseData; go: Navigate }) {
         ))}
       </ul>
     </div>
+  )
+}
+
+/**
+ * Classificació personal del contrarellotge en aquesta assignatura (o a General): punts = encerts,
+ * i a igualtat de punts, menys temps. Mostra la posició d'aquest intent i el top 10.
+ */
+function TrialRanking({ session }: { session: TestSession }) {
+  const all = useLiveQuery(() => db.sessions.where('courseId').equals(session.courseId).toArray(), [session.courseId])
+  if (!all) return null
+  const ranking = trialRanking(all)
+  const pos = ranking.findIndex((r) => r.id === session.id) + 1
+  const top = ranking.slice(0, 10)
+  const record = pos === 1 && ranking.length > 1
+  return (
+    <section className="trial-result">
+      <div className="trial-score">
+        <span>
+          <strong>{session.correctCount}</strong> {session.correctCount === 1 ? 'punt' : 'punts'}
+        </span>
+        <span>
+          <strong>{formatTime(session.timeMs ?? 0)}</strong> de temps
+        </span>
+      </div>
+      <p className="trial-position">
+        {record ? 'Nou rècord! ' : ''}Has quedat <strong>{ordinal(pos)}</strong> de {ranking.length} a la teva classificació.
+      </p>
+      <ol className="trial-ranking">
+        {top.map((r, i) => (
+          <li key={r.id} className={r.id === session.id ? 'me' : ''}>
+            <span className="rank-pos">{ordinal(i + 1)}</span>
+            <span className="rank-date">{new Date(r.finishedAt).toLocaleDateString('ca-ES', { day: 'numeric', month: 'short' })}</span>
+            <span className="rank-pts">{r.correctCount} pts</span>
+            <span className="rank-time">{formatTime(r.timeMs ?? 0)}</span>
+          </li>
+        ))}
+        {pos > 10 && (
+          <li className="me">
+            <span className="rank-pos">{ordinal(pos)}</span>
+            <span className="rank-date">Avui</span>
+            <span className="rank-pts">{session.correctCount} pts</span>
+            <span className="rank-time">{formatTime(session.timeMs ?? 0)}</span>
+          </li>
+        )}
+      </ol>
+    </section>
   )
 }

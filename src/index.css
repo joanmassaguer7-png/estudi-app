@@ -1355,3 +1355,24 @@ h2 + .plain-list, h2 + .subtopic-list { margin-top: 12px; }
 /* Pestanya General: temes separats per assignatura */
 .course-group + .course-group { margin-top: 6px; }
 .course-group-title { font-size: 0.95rem; font-weight: 800; color: var(--muted); margin: 14px 2px 8px; }
+
+/* Contrarellotge */
+.trial-clock { position: relative; height: 30px; border-radius: 15px; background: var(--surface); overflow: hidden; margin: 10px 0 16px; border: 2px solid var(--line); }
+.trial-bar { position: absolute; inset: 0 auto 0 0; background: var(--green-soft); border-right: 3px solid var(--green); transition: width 0.1s linear; }
+.trial-clock.hurry .trial-bar { background: var(--red-soft); border-color: var(--red); }
+.trial-clock.hurry .trial-secs { animation: tick 1s steps(2) infinite; }
+.trial-secs { position: relative; display: block; text-align: center; line-height: 26px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.test-count svg { vertical-align: -2px; }
+.trial-result { margin: 8px 0 18px; }
+.trial-score { display: flex; justify-content: center; gap: 22px; font-size: 1.05rem; }
+.trial-score strong { font-size: 1.5rem; }
+.trial-position { text-align: center; margin: 8px 0 12px; }
+.trial-ranking { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.trial-ranking li { display: grid; grid-template-columns: 3rem 1fr auto 4.5rem; gap: 8px; align-items: center; padding: 7px 12px; border-radius: 10px; background: var(--surface); font-variant-numeric: tabular-nums; }
+.trial-ranking li.me { outline: 2px solid var(--pine); font-weight: 800; }
+.rank-pos { font-weight: 800; }
+.rank-time { text-align: right; color: var(--muted); }
+@keyframes tick { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .trial-bar { transition: none; } .trial-clock.hurry .trial-secs { animation: none; } }
+/* Al mòbil, el «hover» es queda enganxat després de tocar: no el mostrem a les opcions. */
+@media (hover: none) { .option:hover { border-color: transparent; } .option.selected:hover { border-color: var(--pine-text); } }

@@ -4,7 +4,7 @@
 
 import { useEffect, useReducer, useState } from 'react'
 import { SKIN } from '../skins'
-import { AlertIcon, BoltIcon, CrownIcon, GamepadIcon, RepeatIcon } from '../components/icons'
+import { AlertIcon, BoltIcon, CrownIcon, GamepadIcon, RepeatIcon, StackIcon, StopwatchIcon } from '../components/icons'
 import { PawTrail } from '../components/PawTrail'
 import { TreatModal } from '../components/TreatModal'
 import { MASCOTS, mascotFace, mascotFor, WithArticle, adj } from '../data/mascots'
@@ -317,6 +317,8 @@ export function DemoMascots({ stage, onDone }: DemoProps) {
 // ---------- 6. Els modes ----------
 
 const MODES = [
+  { id: 'assignatura', icon: <StackIcon size={22} />, name: `Test ${SKIN.course.the.startsWith('el ') ? 'del ' + SKIN.course.the.slice(3) : 'de ' + SKIN.course.the}`, text: '10 preguntes de cada tema, barrejades. Per veure com portes tot el temari.' },
+  { id: 'trial', icon: <StopwatchIcon size={22} />, name: 'Contrarellotge', text: '15 preguntes dels temes del Repàs diari, amb 20 segons per pregunta. Els encerts són punts i el temps desempata: mira en quina posició quedes a la teva classificació.' },
   { id: 'total', icon: <RepeatIcon size={22} />, name: 'Repàs total', text: '5 preguntes de cada tema, barrejades. Ideal abans d’un examen.' },
   { id: 'errors', icon: <AlertIcon size={22} />, name: 'Errors', text: 'Les preguntes que tens fallades. Quan les encertes, desapareixen. Els dilluns, a més, surt un test amb les errades de la setmana passada.' },
   { id: 'trivial', icon: <GamepadIcon size={22} />, name: 'Trivial', text: `Un joc per temes: ${SKIN.token.one === 'petjada' ? 'omple la petjada' : 'carrega la bateria'} encertant 2 preguntes de cada subtema.` },
