@@ -8,7 +8,17 @@
 
 importScripts('./skin-sw.js')
 const SKIN = self.SKIN_SW
-const VERSION = 'v20'
+const VERSION = 'v21'
+
+// Com parla del personatge del dia; cada aspecte ho pot canviar a skin-sw.js (`texts`).
+const art = (m) => `${m.female ? 'La' : 'En'} ${m.name}`
+const voice = Object.assign(
+  {
+    now: (m) => `${art(m)} et fa companyia: 10 preguntes i llestos.`,
+    late: (m) => `${art(m)} està ${m.female ? 'trista' : 'trist'}… Només són 10 preguntes. Som-hi?`,
+  },
+  self.SKIN_SW && self.SKIN_SW.texts,
+)
 const CACHE = `${SKIN.cachePrefix}-${VERSION}`
 const LATE_AFTER_MIN = 120
 const MASCOTS = SKIN.mascots
@@ -124,8 +134,8 @@ async function maybeRemind() {
   const mascot = MASCOTS[(now.getDay() + 6) % 7]
   const text =
     mood === 'content'
-      ? { title: name ? `${name}, hora del Repàs diari!` : 'Hora del Repàs diari!', body: `${mascot.female ? 'La' : 'En'} ${mascot.name} et fa companyia: 10 preguntes i llestos.${which}` }
-      : { title: name ? `${name}, encara no has fet el repàs d’avui` : 'Encara no has fet el repàs d’avui', body: `${mascot.female ? 'La' : 'En'} ${mascot.name} està ${mascot.female ? 'trista' : 'trist'}… Només són 10 preguntes. Som-hi?${which}` }
+      ? { title: name ? `${name}, hora del Repàs diari!` : 'Hora del Repàs diari!', body: `${voice.now(mascot)}${which}` }
+      : { title: name ? `${name}, encara no has fet el repàs d’avui` : 'Encara no has fet el repàs d’avui', body: `${voice.late(mascot)}${which}` }
 
   await self.registration.showNotification(text.title, {
     body: text.body,

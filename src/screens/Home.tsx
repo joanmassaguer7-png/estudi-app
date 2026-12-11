@@ -23,7 +23,7 @@ import {
 } from '../logic/select'
 import { doneToday, planDaily, reminderPhase, streak } from '../logic/daily'
 import { BACKUP_SNOOZE_KEY, LAST_BACKUP_KEY, useAppSettings } from '../data/hooks'
-import { WithArticle, adj, mascotFace, mascotFor, withArticle } from '../data/mascots'
+import { WithArticle, mascotFace, mascotFor, withArticle } from '../data/mascots'
 import { shareBackup } from '../data/package'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { getSetting } from '../data/db'
@@ -381,7 +381,7 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
                   ? `Fet avui. ${SKIN.capture.home(mascot)}`
                   : `Fet avui. ${WithArticle(mascot)} ja té ${SKIN.treat(mascot).replace(/^(la|el) /, (a) => (a === 'la ' ? 'la seva ' : 'el seu '))}.`
                 : late
-                  ? `${WithArticle(mascot)} està ${adj(mascot, 'trist')}: encara no l’has fet.`
+                  ? SKIN.voice.lateHome(mascot)
                   : crowns.length > 0
                     ? `Fins a 10 preguntes de ${crowns.length === 1 ? 'l’únic tema marcat' : `${crowns.length} temes marcats`}`
                     : 'Fins a 10 preguntes de tots els temes'}

@@ -7,7 +7,7 @@ import { SKIN } from '../skins'
 import { AlertIcon, BoltIcon, CrownIcon, GamepadIcon, RepeatIcon, StackIcon, StopwatchIcon } from '../components/icons'
 import { PawTrail } from '../components/PawTrail'
 import { TreatModal } from '../components/TreatModal'
-import { MASCOTS, mascotFace, mascotFor, WithArticle, adj } from '../data/mascots'
+import { MASCOTS, mascotFace, mascotFor } from '../data/mascots'
 import { canFinish, initialTestState, testReducer, unansweredCount } from '../logic/testState'
 
 export interface DemoProps {
@@ -19,10 +19,10 @@ export interface DemoProps {
 
 export function DemoStructure({ stage, onDone }: DemoProps) {
   const [open, setOpen] = useState<string | null>(null)
-  const topics = SKIN.demoTopics
+  const topics = SKIN.demoTopics.slice(0, 2)
   return (
     <div className="demo demo-tree">
-      <div className="tree-course">📚 Auxiliar de veterinària</div>
+      <div className="tree-course">📚 {SKIN.demoCourse}</div>
       {topics.map((t) => (
         <div key={t.n} className="tree-topic">
           <button
@@ -64,7 +64,7 @@ export function DemoHome({ stage, onDone }: DemoProps) {
   return (
     <div className="demo phone">
       <div className="phone-screen">
-        <p className="m-title">Auxiliar de veterinària</p>
+        <p className="m-title">{SKIN.demoCourse}</p>
         <button className={`m-hero ${cls('repas')}`} onClick={hit('repas')}>
           <img src={mascotFace(mascot, 'content')} alt="" width={34} height={34} />
           <span>
@@ -73,6 +73,12 @@ export function DemoHome({ stage, onDone }: DemoProps) {
           </span>
         </button>
         <div className={`m-modes ${cls('modes')}`} onClick={hit('modes')}>
+          <span>
+            <StackIcon size={16} /> Test
+          </span>
+          <span>
+            <StopwatchIcon size={16} /> Contrarellotge
+          </span>
           <span>
             <RepeatIcon size={16} /> Repàs total
           </span>
@@ -88,10 +94,10 @@ export function DemoHome({ stage, onDone }: DemoProps) {
         </div>
         <div className="m-topics">
           <button className={`m-topic ${cls('tema')}`} onClick={hit('tema')}>
-            <span className="mini-number">1</span> La clínica
+            <span className="mini-number">1</span> {SKIN.demoTopics[0].short}
           </button>
           <div className="m-topic">
-            <span className="mini-number">2</span> Recepció
+            <span className="mini-number">2</span> {SKIN.demoTopics[1].short}
             <button className={`m-crown ${cls('corona')}`} onClick={hit('corona')} aria-label="Corona">
               <CrownIcon size={14} />
             </button>
@@ -230,7 +236,7 @@ export function DemoTest({ stage, onDone }: DemoProps) {
 // ---------- 4. Corones ----------
 
 export function DemoCrowns({ stage, onDone }: DemoProps) {
-  const topics = ['La clínica', 'Recepció', 'Laboratori', 'Quiròfan']
+  const topics = SKIN.demoTopics.map((t) => t.short)
   const [on, setOn] = useState<number[]>([])
   useEffect(() => {
     if (stage === 1 && on.length >= 2) onDone()
@@ -430,9 +436,7 @@ export function DemoReminder({ stage, onDone }: DemoProps) {
             <span>
               <strong>{shown === 'content' ? 'Hora del Repàs diari!' : 'Encara no has fet el repàs d’avui'}</strong>
               <small>
-                {shown === 'content'
-                  ? `${WithArticle(m)} et fa companyia: 10 preguntes i llestos.`
-                  : `${WithArticle(m)} està ${adj(m, 'trist')}… Només són 10 preguntes.`}
+                {shown === 'content' ? SKIN.voice.now(m) : SKIN.voice.late(m)}
               </small>
             </span>
           </button>

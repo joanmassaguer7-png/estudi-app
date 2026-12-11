@@ -62,8 +62,17 @@ export interface Skin {
   crew: string
   /** Símbol del Trivial i de les ratxes: «petjada» / «bateria». */
   token: { one: string; many: string; parts: string }
-  /** Temes d'exemple de la demo del tutorial. */
-  demoTopics: { n: string; t: string; subs: string[] }[]
+  /** Curs i temes d'exemple de les demos del tutorial (`short`: nom curt per a les demos petites). */
+  demoCourse: string
+  demoTopics: { n: string; t: string; short: string; subs: string[] }[]
+  /** Com parla del personatge del dia (avisos, inici i finestra del Repàs diari). */
+  voice: {
+    today: (m: Mascot) => string
+    now: (m: Mascot) => string
+    late: (m: Mascot) => string
+    lateTitle: (m: Mascot) => string
+    lateHome: (m: Mascot) => string
+  }
   tutorial: Record<string, TutorialOverride>
   /** Com s'anomenen els cursos en aquest aspecte. */
   course: { one: string; many: string; the: string; a: string; none: string; add: string; added: string; newOne: string; which: string }

@@ -39,10 +39,20 @@ export const codiSecret: Skin = {
   groupTreatA: 'una insígnia',
   crew: 'els personatges',
   token: { one: 'bateria', many: 'bateries', parts: 'cel·la a cel·la, de baix a dalt' },
+  demoCourse: 'Incidents de ciberseguretat',
   demoTopics: [
-    { n: '1', t: 'Fonaments de ciberseguretat', subs: ['1.1 Amenaces i vulnerabilitats', '1.2 El triangle CIA'] },
-    { n: '2', t: 'Contrasenyes i autenticació', subs: ['2.1 Contrasenyes segures', '2.2 Doble factor'] },
+    { n: '1', t: 'Principis generals de la ciberseguretat', short: 'Principis', subs: ['1.1 La ciberseguretat i la seva història', '1.2 La tríada CIA'] },
+    { n: '2', t: 'Detecció d’incidents', short: 'Detecció', subs: ['2.1 Indicadors de compromís', '2.2 Monitoratge i alertes'] },
+    { n: '3', t: 'Resposta a incidents', short: 'Resposta', subs: [] },
+    { n: '4', t: 'Anàlisi forense', short: 'Forense', subs: [] },
   ],
+  voice: {
+    today: (m) => (cop(m) ? `Avui patrulles amb ${a(m)}.` : `Avui vas darrere ${a(m)}.`),
+    now: (m) => (cop(m) ? `${A(m)} et necessita de patrulla: 10 preguntes i llestos.` : `${A(m)} ronda pel barri: 10 preguntes i ${m.female ? 'la' : 'el'} captures.`),
+    late: (m) => (cop(m) ? `${A(m)} espera reforços… Només són 10 preguntes. Som-hi?` : `${A(m)} se t’escapa… Només són 10 preguntes. Som-hi?`),
+    lateTitle: (m) => (cop(m) ? `${A(m)} espera reforços` : `${A(m)} se t’escapa`),
+    lateHome: (m) => (cop(m) ? `${A(m)} espera reforços: encara no l’has fet.` : `${A(m)} se t’escapa: encara no l’has fet.`),
+  },
   tutorial: {
     hola: {
       title: 'Hola, soc en Gu-Ben!',
@@ -72,6 +82,7 @@ export const codiSecret: Skin = {
     avisos: {
       steps: {
         1: { say: 'A l’hora triada, el personatge del dia t’avisa content. Mira-ho.' },
+        2: { say: 'Però si passen dues hores i encara no l’has fet…', task: 'Toca el segon avís' },
         3: { say: 'Si ja l’has fet, no t’avisa. Un detall: l’avís de l’app depèn del navegador i pot arribar més tard. El del calendari és el que sona puntual.' },
       },
     },

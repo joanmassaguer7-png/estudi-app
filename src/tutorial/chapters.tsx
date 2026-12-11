@@ -61,7 +61,7 @@ const BASE: Chapter[] = [
     steps: [
       { mood: 'explica', say: 'Aquesta és la pantalla d’inici. És la teva taula de treball: d’aquí surt tot.' },
       { mood: 'explica', stage: 1, task: 'Toca el Repàs diari', say: 'El més important és el Repàs diari: unes 10 preguntes cada dia. Toca’l!' },
-      { mood: 'explica', stage: 2, task: 'Toca els modes de joc', say: 'A sota hi ha els altres modes: Repàs total, Errors, Trivial i Extra difícil. Ja els veurem. Toca’ls.' },
+      { mood: 'explica', stage: 2, task: 'Toca els modes de joc', say: 'A sota hi ha els altres modes: el test complet, el Contrarellotge, Repàs total, Errors, Trivial i Extra difícil. Ja els veurem. Toca’ls.' },
       { mood: 'explica', stage: 3, task: 'Toca el tema 1', say: 'Més avall tens els temes. Si en toques un, pots llegir-ne el temari i fer un test només d’aquell tema.' },
       { mood: 'content', stage: 0, say: 'I al final de tot, els resultats dels últims tests. El botó de l’engranatge ⚙️ és per gestionar l’app.' },
     ],
