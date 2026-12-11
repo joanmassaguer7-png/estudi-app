@@ -12,8 +12,8 @@ import { useAppSettings } from '../data/hooks'
  */
 export function TreatModal({ mascot, days, score, onClose }: { mascot: Mascot; days: number; score?: number; onClose: () => void }) {
   const capture = SKIN.capture
-  // Codi Secret: amb menys encerts dels necessaris, el delinqüent s'escapa (en Poli no s'escapa mai).
-  if (capture && mascot.species !== 'robot' && score !== undefined && score < capture.minScore)
+  // Codi Secret: amb menys encerts dels necessaris, el delinqüent s'escapa (i en Poli es queda sense estrella).
+  if (capture && score !== undefined && score < capture.minScore)
     return <Escaped mascot={mascot} pct={Math.round(score * 100)} days={days} onClose={onClose} />
   return <Reward mascot={mascot} days={days} onClose={onClose} />
 }
@@ -167,9 +167,15 @@ function Escaped({ mascot, pct, days, onClose }: { mascot: Mascot; pct: number; 
     <Modal onClose={onClose}>
       <div className="treat escaped">
         <div className="treat-stage">
-          <img className="treat-face fleeing" src={mascotFace(mascot, 'content')} alt={mascot.name} width={136} height={136} />
+          <img
+            className={`treat-face ${mascot.species === 'robot' ? 'let-down' : 'fleeing'}`}
+            src={mascotFace(mascot, mascot.species === 'robot' ? 'trist' : 'content')}
+            alt={mascot.name}
+            width={136}
+            height={136}
+          />
           <span className="treat-stamp" aria-hidden="true">
-            S’ha escapat
+            {SKIN.capture!.escapedStamp(mascot)}
           </span>
         </div>
         <h3>{name ? `${name}, ja` : 'Ja'} has fet el repàs d’avui, però…</h3>

@@ -36,8 +36,11 @@ export const codiSecret: Skin = {
     label: (m) => (cop(m) ? `Posar l’estrella de xèrif a ${a(m)} i tancar` : `Posar les manilles a ${a(m)} i tancar`),
     minScore: 0.6,
     escaped: (m, pct) =>
-      `${A(m)} s’ha escapat! Per ${m.female ? 'atrapar-la' : 'atrapar-lo'} calia encertar un 60 % de les preguntes i n’has encertat un ${pct} %. Demà tens una altra oportunitat.`,
-    escapedHome: (m) => `${A(m)} s’ha escapat: calia un 60 % d’encerts.`,
+      cop(m)
+        ? `No l’has ajudat! Per guanyar-se l’estrella de xèrif, ${a(m)} necessitava que encertessis un 60 % de les preguntes i n’has encertat un ${pct} %. Demà tens una altra oportunitat.`
+        : `${A(m)} s’ha escapat! Per ${m.female ? 'atrapar-la' : 'atrapar-lo'} calia encertar un 60 % de les preguntes i n’has encertat un ${pct} %. Demà tens una altra oportunitat.`,
+    escapedStamp: (m) => (cop(m) ? 'No l’has ajudat' : 'S’ha escapat'),
+    escapedHome: (m) => (cop(m) ? `No l’has ajudat: ${a(m)} necessitava un 60 % d’encerts.` : `${A(m)} s’ha escapat: calia un 60 % d’encerts.`),
   },
   groupTreat: 'la insígnia',
   groupTreatA: 'una insígnia',
@@ -72,7 +75,7 @@ export const codiSecret: Skin = {
         0: { say: 'Et presento el barri digital: traficants de dades, pescadors de contrasenyes, un soldat de Troia, un pres fugat… i en Poli, que els vigila. Cada dia de la setmana en ronda un per aquí.' },
         1: { say: 'Toca el personatge d’avui per conèixer-lo.', task: 'Toca el personatge d’avui' },
         3: { say: 'Cada Repàs diari que acabes és una captura. Arrossega les manilles fins a les mans del delinqüent del dia.', task: 'Posa-li les manilles' },
-        4: { say: 'Capturat! Però compte: si al repàs no encertes almenys un 60 % de les preguntes, s’escapa. I els dilluns, en Poli es mereix l’estrella de xèrif.' },
+        4: { say: 'Capturat! Però compte: si al repàs no encertes almenys un 60 % de les preguntes, s’escapa. I els dilluns, si arribes al 60 %, en Poli es guanya l’estrella de xèrif.' },
       },
     },
     trivial: {
