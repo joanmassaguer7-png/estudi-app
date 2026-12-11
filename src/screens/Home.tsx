@@ -93,6 +93,10 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
   const settings = useAppSettings()
   const reminder = settings?.reminder
   const dailyDone = doneToday(sessions)
+  // Codi Secret: si l'últim Repàs diari d'avui no arriba al mínim, el delinqüent s'ha escapat.
+  const todayDaily = dailyDone ? sessions.find((s) => s.mode === 'repas-diari' && new Date(s.finishedAt).toDateString() === new Date().toDateString()) : undefined
+  const escapedToday =
+    !!SKIN.capture && !!todayDaily && mascotFor().species !== 'robot' && todayDaily.total > 0 && todayDaily.correctCount / todayDaily.total < SKIN.capture.minScore
   const days = streak(data.allDaily)
   const late = !dailyDone && reminder?.enabled && reminderPhase(reminder.time) === 'tard'
   const mascot = mascotFor()
@@ -378,7 +382,7 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
             <span className="sign-sub">
               {dailyDone
                 ? SKIN.capture
-                  ? `Fet avui. ${SKIN.capture.home(mascot)}`
+                  ? `Fet avui. ${escapedToday ? SKIN.capture.escapedHome(mascot) : SKIN.capture.home(mascot)}`
                   : `Fet avui. ${WithArticle(mascot)} ja té ${SKIN.treat(mascot).replace(/^(la|el) /, (a) => (a === 'la ' ? 'la seva ' : 'el seu '))}.`
                 : late
                   ? SKIN.voice.lateHome(mascot)

@@ -1,6 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { SKIN, type Species } from '../skins'
-import { CoffeeTreat, Handcuffs, ScrewTreat, Wrists } from './treats'
+import { CoffeeTreat, Handcuffs, ScrewTreat, SheriffStar, Wrists } from './treats'
 import { type Mascot, adj, mascotFace, withArticle, WithArticle } from '../data/mascots'
 import { Modal } from './ui'
 import { useAppSettings } from '../data/hooks'
@@ -10,12 +10,22 @@ import { useAppSettings } from '../data/hooks'
  * La galeta (un os per als gossos, un peixet per als gats) s'arrossega fins a la cara
  * de la mascota. Si es deixa anar lluny, torna al seu lloc. Amb el teclat, Enter la dona.
  */
-export function TreatModal({ mascot, days, onClose }: { mascot: Mascot; days: number; onClose: () => void }) {
+export function TreatModal({ mascot, days, score, onClose }: { mascot: Mascot; days: number; score?: number; onClose: () => void }) {
+  const capture = SKIN.capture
+  // Codi Secret: amb menys encerts dels necessaris, el delinqüent s'escapa (en Poli no s'escapa mai).
+  if (capture && mascot.species !== 'robot' && score !== undefined && score < capture.minScore)
+    return <Escaped mascot={mascot} pct={Math.round(score * 100)} days={days} onClose={onClose} />
+  return <Reward mascot={mascot} days={days} onClose={onClose} />
+}
+
+function Reward({ mascot, days, onClose }: { mascot: Mascot; days: number; onClose: () => void }) {
   const faceRef = useRef<HTMLImageElement>(null)
   // Amb manilles (SKIN.capture), el blanc són les mans; si no, la cara.
   const handsRef = useRef<HTMLDivElement>(null)
   const cap = SKIN.capture
   const cop = mascot.species === 'robot'
+  // Amb manilles, el blanc són les mans; amb l'estrella de xèrif (en Poli), el pit.
+  const cuffs = !!cap && !cop
   const biscuitRef = useRef<HTMLButtonElement>(null)
   const start = useRef<{ x: number; y: number } | null>(null)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
@@ -31,12 +41,12 @@ export function TreatModal({ mascot, days, onClose }: { mascot: Mascot; days: nu
 
   /** Porta la galeta fins a la boca i tanca després de l'animació. */
   function feed() {
-    const target = cap ? handsRef.current : faceRef.current
+    const target = cuffs ? handsRef.current : faceRef.current
     if (eating || !target || !biscuitRef.current) return
     const face = centerOf(target)
     const biscuit = centerOf(biscuitRef.current)
     // La posició actual ja inclou el desplaçament; hi sumem el que falta fins a la boca (o els canells).
-    setOffset((o) => ({ x: o.x + face.x - biscuit.x, y: o.y + face.y - biscuit.y + (cap ? 0 : 20) }))
+    setOffset((o) => ({ x: o.x + face.x - biscuit.x, y: o.y + face.y - biscuit.y + (cuffs ? 0 : cap ? 34 : 20) }))
     setDragging(false)
     setEating(true)
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -58,7 +68,7 @@ export function TreatModal({ mascot, days, onClose }: { mascot: Mascot; days: nu
   function onPointerUp() {
     if (!dragging) return
     start.current = null
-    const face = (cap ? handsRef.current : faceRef.current)?.getBoundingClientRect()
+    const face = (cuffs ? handsRef.current : faceRef.current)?.getBoundingClientRect()
     const biscuit = biscuitRef.current ? centerOf(biscuitRef.current) : null
     const margin = 30
     const onFace =
@@ -95,14 +105,19 @@ export function TreatModal({ mascot, days, onClose }: { mascot: Mascot; days: nu
             width={136}
             height={136}
           />
-          {cap && (
+          {cuffs && (
             <div ref={handsRef} className="treat-hands">
-              <Wrists cop={cop} closed={eating} />
+              <Wrists cop={false} closed={eating} />
             </div>
           )}
+          {cap && cop && eating && (
+            <span className="sheriff-pinned" aria-hidden="true">
+              <SheriffStar />
+            </span>
+          )}
           {cap && eating && (
-            <span className="treat-stamp" aria-hidden="true">
-              {cop ? 'De patrulla' : mascot.female ? 'Capturada' : 'Capturat'}
+            <span className={`treat-stamp ${cop ? 'gold' : ''}`} aria-hidden="true">
+              {cop ? 'Xèrif!' : mascot.female ? 'Capturada' : 'Capturat'}
             </span>
           )}
           {eating && !cap && (
@@ -138,7 +153,32 @@ export function TreatModal({ mascot, days, onClose }: { mascot: Mascot; days: nu
           onKeyDown={onKeyDown}
           aria-label={cap ? cap.label(mascot) : `Donar ${SKIN.treat(mascot)} a ${withArticle(mascot)} i tancar`}
         >
-          {cap ? <Handcuffs /> : <TreatFor species={mascot.species} />}
+          {cuffs ? <Handcuffs /> : cap ? <SheriffStar /> : <TreatFor species={mascot.species} />}
+        </button>
+      </div>
+    </Modal>
+  )
+}
+
+/** El delinqüent s'escapa: no hi ha manilles per arrossegar. */
+function Escaped({ mascot, pct, days, onClose }: { mascot: Mascot; pct: number; days: number; onClose: () => void }) {
+  const name = useAppSettings()?.name
+  return (
+    <Modal onClose={onClose}>
+      <div className="treat escaped">
+        <div className="treat-stage">
+          <img className="treat-face fleeing" src={mascotFace(mascot, 'content')} alt={mascot.name} width={136} height={136} />
+          <span className="treat-stamp" aria-hidden="true">
+            S’ha escapat
+          </span>
+        </div>
+        <h3>{name ? `${name}, ja` : 'Ja'} has fet el repàs d’avui, però…</h3>
+        <p>
+          {SKIN.capture!.escaped(mascot, pct)}
+          {days > 1 && <span className="treat-streak"> La ratxa continua: {days} dies seguits.</span>}
+        </p>
+        <button className="primary-btn wide" onClick={onClose}>
+          D’acord
         </button>
       </div>
     </Modal>

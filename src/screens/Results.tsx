@@ -85,7 +85,7 @@ export function Summary({ data, sessionId, celebrate = false, go }: { data: Cour
       </div>
 
       {/* En acabar el Repàs diari, la mascota del dia espera el seu premi. */}
-      {showTreat && <TreatModal mascot={mascotFor()} days={streak(data.allDaily)} onClose={() => setShowTreat(false)} />}
+      {showTreat && <TreatModal mascot={mascotFor()} days={streak(data.allDaily)} score={s.total ? s.correctCount / s.total : 1} onClose={() => setShowTreat(false)} />}
     </div>
   )
 }

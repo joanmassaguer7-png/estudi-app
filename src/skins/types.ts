@@ -54,6 +54,10 @@ export interface Skin {
     done: (m: Mascot) => string
     home: (m: Mascot) => string
     label: (m: Mascot) => string
+    /** Encerts mínims (0-1) per capturar el delinqüent; per sota, s'escapa. */
+    minScore: number
+    escaped: (m: Mascot, pct: number) => string
+    escapedHome: (m: Mascot) => string
   }
   /** Premi de grup de la felicitació d'examen: «la galeta», «una galeta». */
   groupTreat: string

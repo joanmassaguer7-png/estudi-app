@@ -709,10 +709,19 @@ h2 + .plain-list, h2 + .subtopic-list { margin-top: 12px; }
   font-weight: 900; font-size: 1.25rem; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
   background: rgb(255 255 255 / 75%); animation: stamp 0.35s var(--spring) 0.45s both;
 }
+/* Estrella de xèrif enganxada al pit d'en Poli */
+.sheriff-pinned { position: absolute; left: 50%; top: 90px; width: 56px; translate: -50% 0; animation: cuff-snap 0.35s var(--spring); }
+.sheriff-pinned svg { width: 100%; height: auto; display: block; }
+.treat-btn .sheriff-star { width: 96px; height: auto; }
+.treat-stamp.gold { border-color: #b8860b; color: #8a6500; }
+/* S'ha escapat: el delinqüent fuig cap a la dreta */
+.treat.escaped .treat-face.fleeing { animation: flee 1.4s ease-in 0.6s both; }
+.treat.escaped .treat-stamp { animation-delay: 1.3s; }
+@keyframes flee { 0% { transform: none; } 15% { transform: translateX(-10px) rotate(-4deg); } 100% { transform: translateX(160px) rotate(8deg); opacity: 0; } }
 @keyframes cuff-snap { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes caught { 50% { transform: translateX(-4px) rotate(-3deg); } }
 @keyframes stamp { from { scale: 2.4; opacity: 0; } to { scale: 1; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .treat-stamp, .wrists-cuffs { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .treat-stamp, .wrists-cuffs, .sheriff-pinned { animation: none; } .treat.escaped .treat-face.fleeing { animation: none; opacity: 0.35; } }
 @keyframes ask { 30% { transform: translateY(-10px) rotate(-6deg); } 60% { transform: translateY(0) rotate(4deg); } }
 
 /* ---------- Extra difícil i dificultat ---------- */

@@ -82,3 +82,23 @@ export function Wrists({ cop, closed }: { cop: boolean; closed: boolean }) {
     </svg>
   )
 }
+
+/** Estrella de xèrif (en Poli, els dilluns): sis puntes amb boletes, daurada. */
+export function SheriffStar() {
+  const pts = Array.from({ length: 12 }, (_, i) => {
+    const r = i % 2 ? 17 : 38
+    const a = (Math.PI / 6) * i - Math.PI / 2
+    return `${(60 + r * Math.cos(a)).toFixed(1)},${(45 + r * Math.sin(a)).toFixed(1)}`
+  }).join(' ')
+  return (
+    <svg className="biscuit sheriff-star" viewBox="0 0 120 90" aria-hidden="true">
+      <polygon points={pts} fill="#e8b923" stroke="#9a6d06" strokeWidth="3" strokeLinejoin="round" />
+      {Array.from({ length: 6 }, (_, i) => {
+        const a = (Math.PI / 3) * i - Math.PI / 2
+        return <circle key={i} cx={60 + 40 * Math.cos(a)} cy={45 + 40 * Math.sin(a)} r="5" fill="#f5d15c" stroke="#9a6d06" strokeWidth="2.5" />
+      })}
+      <circle cx="60" cy="45" r="11" fill="#f5d15c" stroke="#9a6d06" strokeWidth="2.5" />
+      <path d="M44 30l8-6" stroke="#fff" strokeOpacity=".7" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  )
+}
