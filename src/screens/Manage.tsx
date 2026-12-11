@@ -190,7 +190,7 @@ export function Manage({ courseId, go, welcome = false, back = false }: { course
         <h2>Mòbil</h2>
         <div className="button-stack">
           <button className="primary-btn" onClick={() => pickFile('content')} disabled={busy}>
-            Importar actualització
+            Importar preguntes
           </button>
           <button className="secondary-btn" onClick={async () => {
               await downloadJson(await buildProgressFile(), `progres-${dateStamp()}.json`, true)

@@ -458,7 +458,7 @@ export function DemoSync({ stage, onDone }: DemoProps) {
   const [step, setStep] = useState(0) // 0 inici, 1 fitxer en camí, 2 fitxer arribat
   const forward = stage <= 1 // preguntes: ordinador → mòbil; progrés: mòbil → ordinador
   const startLabel = forward ? 'Exportar preguntes al mòbil' : 'Exportar progrés'
-  const endLabel = forward ? 'Importar actualització' : 'Importar progrés del mòbil'
+  const endLabel = forward ? 'Importar preguntes' : 'Importar progrés del mòbil'
 
   function start() {
     setStep(1)
