@@ -39,7 +39,8 @@ export function TrivialPick({ data, go }: { data: CourseData; go: Navigate }) {
           const subs = data.subtopics.filter((s) => s.topicId === t.id).map((s) => s.id)
           const playable = playableSubtopics(subs, data.questions)
           const ok = subs.length > 0 && playable.length === subs.length
-          const wins = data.sessions.filter((s) => s.mode === 'trivial' && s.title === trivialTitle(t.number, t.title, true)).length
+          // Per títol del tema, no pel número: així es conserven les partides guanyades si es renumeren els temes.
+          const wins = data.sessions.filter((s) => s.mode === 'trivial' && s.title.startsWith('Trivial, tema ') && s.title.endsWith(`. ${t.title} (guanyada)`)).length
           return (
             <li key={t.id}>
               <button className="pick-row" disabled={!ok} onClick={() => go({ name: 'trivial', topicId: t.id })}>

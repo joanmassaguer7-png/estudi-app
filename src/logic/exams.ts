@@ -87,11 +87,12 @@ export function isDone(e: Exam): boolean {
   return e.done ?? (e.score !== null || e.date < todayIso())
 }
 
-/** Número de tema més baix de l'examen (per ordenar), o Infinity si no en té cap. */
+/** Posició del primer tema de l'examen en el temari (per ordenar), o Infinity si no en té cap. */
 export function firstTopicNumber(e: Exam, topics: Topic[]): number {
+  // Es fa servir l'ordre del temari i no el número, que pot ser «capítol.tema» (1.10 va després d'1.9).
   const nums = e.topicIds
-    .map((id) => parseFloat(topics.find((t) => t.id === id)?.number ?? ''))
-    .filter((n) => !Number.isNaN(n))
+    .map((id) => topics.find((t) => t.id === id)?.order)
+    .filter((n): n is number => typeof n === 'number')
   return nums.length ? Math.min(...nums) : Infinity
 }
 

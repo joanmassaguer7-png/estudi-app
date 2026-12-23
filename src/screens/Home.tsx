@@ -633,14 +633,33 @@ function WeekStrip() {
 
 /** Llista de temes; a la pestanya General, separats per assignatura (els números es repeteixen). */
 function TopicsByCourse({ topics, titles, card }: { topics: CourseData['topics']; titles?: Record<string, string>; card: (t: CourseData['topics'][number]) => ReactNode }) {
-  if (!titles) return <div className="topic-grid">{topics.map(card)}</div>
+  if (!titles) return <ByChapter topics={topics} card={card} />
   const ids = [...new Set(topics.map((t) => t.courseId))]
   return (
     <>
       {ids.map((id) => (
         <div key={id} className="course-group">
           <h3 className="course-group-title">{titles[id] ?? ''}</h3>
-          <div className="topic-grid">{topics.filter((t) => t.courseId === id).map(card)}</div>
+          <ByChapter topics={topics.filter((t) => t.courseId === id)} card={card} />
+        </div>
+      ))}
+    </>
+  )
+}
+
+/** Capítol d'un tema si el número en porta ("2.1" → "2"); els temes numerats "1", "2"… no en tenen. */
+const chapterOf = (number: string) => (number.includes('.') ? number.split('.')[0] : null)
+
+/** Si els temes van per capítols (números «capítol.tema»), els separa amb un títol per capítol. */
+function ByChapter({ topics, card }: { topics: CourseData['topics']; card: (t: CourseData['topics'][number]) => ReactNode }) {
+  const chapters = [...new Set(topics.map((t) => chapterOf(t.number)))]
+  if (chapters.length < 2 && chapters[0] === null) return <div className="topic-grid">{topics.map(card)}</div>
+  return (
+    <>
+      {chapters.map((c) => (
+        <div key={c ?? '-'} className="chapter-group">
+          {c !== null && <h3 className="chapter-title">Capítol {c}</h3>}
+          <div className="topic-grid">{topics.filter((t) => chapterOf(t.number) === c).map(card)}</div>
         </div>
       ))}
     </>

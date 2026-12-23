@@ -1387,3 +1387,7 @@ h2 + .plain-list, h2 + .subtopic-list { margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { .trial-bar { transition: none; } .trial-clock.hurry .trial-secs { animation: none; } }
 /* Al mòbil, el «hover» es queda enganxat després de tocar: no el mostrem a les opcions. */
 @media (hover: none) { .option:hover { border-color: transparent; } .option.selected:hover { border-color: var(--pine-text); } }
+
+/* Temes agrupats per capítols (números «capítol.tema») */
+.chapter-group + .chapter-group { margin-top: 10px; }
+.chapter-title { font-size: 0.95rem; font-weight: 800; color: var(--muted); margin: 12px 2px 8px; }
