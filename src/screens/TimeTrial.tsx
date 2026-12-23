@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { type Answer, isMulti, toggle } from '../logic/answers'
 import { saveFinishedTest } from '../data/sessions'
 import { formatTime, TRIAL_SECONDS } from '../logic/select'
 import type { Navigate, PlannedTest } from '../nav'
@@ -18,7 +19,9 @@ export function TimeTrial({ courseId, test, go }: { courseId: string; test: Plan
   const [chosen, setChosen] = useState<number | null>(null)
   const [now, setNow] = useState(() => performance.now())
   const [exit, setExit] = useState(false)
-  const answers = useRef<(number | null)[]>(Array(n).fill(null))
+  const answers = useRef<Answer[]>(Array(n).fill(null))
+  // Preguntes de caselles: opcions marcades abans de confirmar.
+  const [picked, setPicked] = useState<number[]>([])
   const times = useRef<number[]>(Array(n).fill(LIMIT))
   const qStart = useRef(performance.now())
   const startedAt = useRef(new Date().toISOString())
@@ -32,6 +35,7 @@ export function TimeTrial({ courseId, test, go }: { courseId: string; test: Plan
     if (index + 1 < n) {
       qStart.current = performance.now()
       setChosen(null)
+      setPicked([])
       setIndex(index + 1)
       return
     }
@@ -41,11 +45,11 @@ export function TimeTrial({ courseId, test, go }: { courseId: string; test: Plan
     go({ name: 'summary', sessionId })
   }
 
-  function answer(i: number | null) {
+  function answer(i: Answer) {
     if (chosen !== null || done.current) return
     times.current[index] = i === null ? LIMIT : Math.min(LIMIT, Math.round(performance.now() - qStart.current))
     answers.current[index] = i
-    setChosen(i ?? -1)
+    setChosen(i === null ? -1 : Array.isArray(i) ? -2 : i)
     // Un instant per veure què has tocat; aquest temps ja no compta.
     window.setTimeout(advance, i === null ? 600 : 260)
   }
@@ -56,7 +60,8 @@ export function TimeTrial({ courseId, test, go }: { courseId: string; test: Plan
     const id = window.setInterval(() => {
       const t = performance.now()
       setNow(t)
-      if (t - qStart.current >= LIMIT) answer(null)
+      // Si s'acaba el temps amb caselles marcades, compta el que hi ha marcat.
+      if (t - qStart.current >= LIMIT) answer(picked.length ? picked : null)
     }, 100)
     return () => window.clearInterval(id)
   })
@@ -84,14 +89,29 @@ export function TimeTrial({ courseId, test, go }: { courseId: string; test: Plan
 
       <div key={index} className="question-block fwd">
         <h2 className="question">{q.text}</h2>
-        <div className="options">
-          {q.options.map((opt, i) => (
-            <button key={i} className={`option ${chosen === i ? 'selected' : ''}`} onClick={() => answer(i)} disabled={chosen !== null}>
-              <span className="option-letter">{LETTERS[i]}</span>
-              <span className="option-text">{opt}</span>
-            </button>
-          ))}
+        {isMulti(q) && <p className="multi-hint">Marca totes les correctes (una o dues) i toca «Fet».</p>}
+        <div className={`options ${isMulti(q) ? 'multi' : ''}`}>
+          {q.options.map((opt, i) => {
+            const on = isMulti(q) ? picked.includes(i) : chosen === i
+            return (
+              <button
+                key={i}
+                className={`option ${on ? 'selected' : ''}`}
+                onClick={() => (isMulti(q) ? setPicked(toggle(picked, i)) : answer(i))}
+                disabled={chosen !== null}
+                aria-pressed={isMulti(q) ? on : undefined}
+              >
+                <span className="option-letter">{isMulti(q) && on ? '✓' : LETTERS[i]}</span>
+                <span className="option-text">{opt}</span>
+              </button>
+            )
+          })}
         </div>
+        {isMulti(q) && (
+          <button className="primary-btn wide trial-done" disabled={picked.length === 0 || chosen !== null} onClick={() => answer(picked)}>
+            Fet
+          </button>
+        )}
       </div>
 
       {exit && (

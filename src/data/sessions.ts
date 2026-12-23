@@ -1,5 +1,6 @@
 import { db, GENERAL_ID, newId } from './db'
 import type { Attempt, Question, StudyMode, TestSession } from './types'
+import { type Answer, isRight, normalize } from '../logic/answers'
 
 /** Guarda un test acabat i un intent per cada pregunta. Retorna l'id del test. */
 export async function saveFinishedTest(
@@ -7,11 +8,12 @@ export async function saveFinishedTest(
   mode: StudyMode,
   title: string,
   questions: Question[],
-  answers: (number | null)[],
+  rawAnswers: Answer[],
   startedAt: string,
   timing?: { times: number[] },
 ): Promise<string> {
   const sessionId = newId()
+  const answers = rawAnswers.map(normalize)
   // Des de la pestanya General: cada intent va a l'assignatura de la seva pregunta. El test es queda a
   // l'assignatura si totes les preguntes en són; si en barreja (o és el Repàs diari de General), va a General.
   const general = courseId === GENERAL_ID
@@ -31,7 +33,7 @@ export async function saveFinishedTest(
     mode,
     chosenIndex: answers[i],
     // Les preguntes sense resposta no compten com a encert.
-    correct: answers[i] === q.correctIndex,
+    correct: isRight(q, answers[i]),
     date: now,
   }))
   const session: TestSession = {

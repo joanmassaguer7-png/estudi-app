@@ -133,7 +133,7 @@ export function Manage({ courseId, go, welcome = false, back = false }: { course
 
   function exportReports() {
     const lines = reports.map((r, i) => {
-      const opts = r.question.options.map((o, j) => `   ${'ABCD'[j]}) ${o}${j === r.question.correctIndex ? '  ← marcada com a correcta' : ''}`).join('\n')
+      const opts = r.question.options.map((o, j) => `   ${'ABCD'[j]}) ${o}${(r.question.correctIndexes ?? [r.question.correctIndex]).includes(j) ? '  ← marcada com a correcta' : ''}`).join('\n')
       return `${i + 1}. ${r.question.text}\n${opts}\n   Motiu: ${reasonLabel(r.reason)}${r.comment ? `\n   Comentari: ${r.comment}` : ''}\n   Id: ${r.questionId} · ${new Date(r.date).toLocaleDateString('ca')}`
     })
     const blob = new Blob([`Preguntes marcades per revisar (${reports.length})\n\n${lines.join('\n\n')}\n`], { type: 'text/plain' })

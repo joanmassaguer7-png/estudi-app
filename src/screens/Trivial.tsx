@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { type Answer, chosenSet, correctSet, isMulti, isRight, toggle } from '../logic/answers'
 import { SKIN } from '../skins'
 import type { CourseData } from '../data/hooks'
 import { saveFinishedTest } from '../data/sessions'
@@ -80,7 +81,9 @@ export function TrivialGame({ data, topicId, go }: { data: CourseData; topicId: 
       data.questions,
     ),
   )
-  const [chosen, setChosen] = useState<number | null>(null)
+  const [chosen, setChosen] = useState<Answer>(null)
+  // Preguntes de caselles: opcions marcades abans de comprovar.
+  const [picked, setPicked] = useState<number[]>([])
   const [startedAt] = useState(() => new Date().toISOString())
   const [confirmExit, setConfirmExit] = useState(false)
   const [justCompleted, setJustCompleted] = useState<string | null>(null)
@@ -92,14 +95,15 @@ export function TrivialGame({ data, topicId, go }: { data: CourseData; topicId: 
   const trailSubs = subtopics.filter((s) => game.subtopicIds.includes(s.id))
   const answered = chosen !== null
 
-  function choose(i: number) {
+  function choose(i: Answer) {
     if (answered || !q) return
     setChosen(i)
+    setPicked([])
     const before = game.hits[q.subtopicId]
     const next = answerTrivial(game, q, i)
     const completed = before < HITS_TO_COMPLETE && next.hits[q.subtopicId] >= HITS_TO_COMPLETE
     if (completed) setJustCompleted(q.subtopicId)
-    setMood(completed ? 'complete' : i === q.correctIndex ? 'hit' : 'miss')
+    setMood(completed ? 'complete' : isRight(q, i) ? 'hit' : 'miss')
     setBump((b) => b + 1)
     setGame(next)
   }
@@ -186,34 +190,46 @@ export function TrivialGame({ data, topicId, go }: { data: CourseData; topicId: 
         <div key={q.id} className="question-block fwd">
           <p className="trivial-sub">{subtopics.find((s) => s.id === q.subtopicId)?.title}</p>
           <h2 className="question">{q.text}</h2>
-          <div className="options">
+          {isMulti(q) && !answered && <p className="multi-hint">Marca totes les correctes: n’hi pot haver una o dues.</p>}
+          <div className={`options ${isMulti(q) ? 'multi' : ''}`}>
             {q.options.map((opt, i) => {
               let cls = ''
               if (answered) {
-                if (i === q.correctIndex) cls = 'is-correct'
-                else if (i === chosen) cls = 'is-wrong'
+                if (correctSet(q).includes(i)) cls = 'is-correct'
+                else if (chosenSet(chosen).includes(i)) cls = 'is-wrong'
                 else cls = 'is-dim'
-              }
+              } else if (picked.includes(i)) cls = 'selected'
               return (
-                <button key={i} className={`option ${cls}`} onClick={() => choose(i)} disabled={answered && cls === 'is-dim'}>
-                  <span className="option-letter">{LETTERS[i]}</span>
+                <button
+                  key={i}
+                  className={`option ${cls}`}
+                  onClick={() => (isMulti(q) ? !answered && setPicked(toggle(picked, i)) : choose(i))}
+                  disabled={answered && cls === 'is-dim'}
+                  aria-pressed={isMulti(q) && !answered ? picked.includes(i) : undefined}
+                >
+                  <span className="option-letter">{isMulti(q) && picked.includes(i) ? '✓' : LETTERS[i]}</span>
                   <span className="option-text">{opt}</span>
                 </button>
               )
             })}
           </div>
+          {isMulti(q) && !answered && (
+            <button className="primary-btn wide" disabled={picked.length === 0} onClick={() => choose(picked)}>
+              Comprovar
+            </button>
+          )}
 
           {answered && (
-            <div className={`feedback ${chosen === q.correctIndex ? 'ok' : 'ko'}`} role="status">
+            <div className={`feedback ${isRight(q, chosen) ? 'ok' : 'ko'}`} role="status">
               <div className="feedback-head">
                 <strong>
                   {justCompleted
                     ? `Subtema ${subtopics.find((s) => s.id === justCompleted)?.number} completat!`
-                    : chosen === q.correctIndex
+                    : isRight(q, chosen)
                       ? 'Correcte'
                       : 'Incorrecte'}
                 </strong>
-                {chosen === q.correctIndex && (
+                {isRight(q, chosen) && (
                   <span className="steps" aria-hidden="true">
                     <PawIcon size={18} />
                     <PawIcon size={18} />

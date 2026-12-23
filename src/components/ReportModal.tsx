@@ -33,7 +33,7 @@ function ReportModal({ question, courseId, existing, onClose }: { question: Ques
       reason,
       comment: comment.trim(),
       date: new Date().toISOString(),
-      question: { text: question.text, options: question.options, correctIndex: question.correctIndex, subtopicId: question.subtopicId },
+      question: { text: question.text, options: question.options, correctIndex: question.correctIndex, ...(question.correctIndexes ? { correctIndexes: question.correctIndexes } : {}), subtopicId: question.subtopicId },
     })
     toast('Pregunta marcada. La trobaràs a Gestionar → Preguntes marcades.')
     onClose()

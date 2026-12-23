@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { chosenSet, correctSet, hasAnswer, isMulti, isRight } from '../logic/answers'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { mascotFor } from '../data/mascots'
 import { streak } from '../logic/daily'
@@ -21,13 +22,13 @@ export function Summary({ data, sessionId, celebrate = false, go }: { data: Cour
   const [showTreat, setShowTreat] = useState(celebrate)
   if (!s) return null
 
-  const unanswered = s.answers.filter((a) => a === null).length
+  const unanswered = s.answers.filter((a) => !hasAnswer(a)).length
   const wrong = s.total - s.correctCount - unanswered
   const pct = s.total ? Math.round((s.correctCount / s.total) * 100) : 0
   const byTopic = data.topics
     .map((t) => {
       const idx = s.snapshot.map((q, i) => (q.topicId === t.id ? i : -1)).filter((i) => i >= 0)
-      return { t, n: idx.length, ok: idx.filter((i) => s.answers[i] === s.snapshot[i].correctIndex).length }
+      return { t, n: idx.length, ok: idx.filter((i) => isRight(s.snapshot[i], s.answers[i])).length }
     })
     .filter((x) => x.n > 0)
 
@@ -133,7 +134,7 @@ export function Review({ sessionId, onlyErrors, go }: { sessionId: string; onlyE
 
   const items = s.snapshot
     .map((q, i) => ({ q, i, chosen: s.answers[i] }))
-    .filter((x) => !onlyErrors || x.chosen !== x.q.correctIndex)
+    .filter((x) => !onlyErrors || !isRight(x.q, x.chosen))
 
   return (
     <div className="screen">
@@ -143,7 +144,9 @@ export function Review({ sessionId, onlyErrors, go }: { sessionId: string; onlyE
       />
       {items.length === 0 && <p className="muted">En aquest test no hi ha cap error.</p>}
       {items.map(({ q, i, chosen }) => {
-        const ok = chosen === q.correctIndex
+        const ok = isRight(q, chosen)
+        const right = correctSet(q)
+        const mine = chosenSet(chosen)
         return (
           <article key={q.id + i} className={`review-item ${ok ? 'ok' : 'ko'}`}>
             <h3>
@@ -159,16 +162,17 @@ export function Review({ sessionId, onlyErrors, go }: { sessionId: string; onlyE
               {q.options.map((opt, j) => (
                 <li
                   key={j}
-                  className={j === q.correctIndex ? 'correct' : j === chosen ? 'chosen-wrong' : ''}
+                  className={right.includes(j) ? 'correct' : mine.includes(j) ? 'chosen-wrong' : ''}
                 >
                   <span className="option-letter">{LETTERS[j]}</span>
                   <span>{opt}</span>
-                  {j === q.correctIndex && <em>Correcta</em>}
-                  {j === chosen && j !== q.correctIndex && <em>La teva resposta</em>}
+                  {right.includes(j) && <em>{mine.includes(j) || !isMulti(q) ? 'Correcta' : 'Correcta, no la vas marcar'}</em>}
+                  {mine.includes(j) && !right.includes(j) && <em>{isMulti(q) ? 'La vas marcar' : 'La teva resposta'}</em>}
                 </li>
               ))}
             </ul>
-            {chosen === null && <p className="muted">No la vas respondre.</p>}
+            {isMulti(q) && <p className="muted">{right.length === 1 ? 'Tenia una resposta correcta.' : `Tenia ${right.length} respostes correctes.`}</p>}
+            {!hasAnswer(chosen) && <p className="muted">No la vas respondre.</p>}
             {q.explanation && <p className="explanation">{q.explanation}</p>}
             {q.source && <p className="source">Font: {q.source}</p>}
             <ReportButton question={q} courseId={q.courseId || s.courseId} />

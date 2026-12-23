@@ -34,6 +34,8 @@ import { TUTORIAL_KEY, type TutorialState } from './Tutorial'
 import { CHAPTERS } from '../tutorial/chapters'
 import type { Navigate } from '../nav'
 import type { Exam } from '../data/types'
+import { EMPTY_CHAPTERS, chaptersKey, groupByChapter, hasChapters, type ChapterConfig } from '../logic/chapters'
+import { TopicOrganizer } from '../components/TopicOrganizer'
 import { AlertIcon, BoltIcon, ChartIcon, CrownIcon, ExamIcon, GamepadIcon, GearIcon, StackIcon, StopwatchIcon, MoonIcon, PawIcon, RepeatIcon, SearchIcon, SunIcon } from '../components/icons'
 import { setTheme, useTheme } from '../theme'
 import { BirthdayParty } from '../components/BirthdayParty'
@@ -59,6 +61,8 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
   const [popped, setPopped] = useState<string | null>(null)
   const [partyAgain, setPartyAgain] = useState(false)
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({})
+  const [organizing, setOrganizing] = useState(false)
+  const chapterCfg = useLiveQuery(() => getSetting<ChapterConfig>(chaptersKey(course.id), EMPTY_CHAPTERS), [course.id]) ?? EMPTY_CHAPTERS
   const [byExam, setByExam] = useState(() => {
     try {
       return localStorage.getItem(`${SKIN.storagePrefix}-temes-per-examen`) === '1'
@@ -498,18 +502,32 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
         )}
         {visibleTopics.length === 0 && <p className="muted">Cap tema coincideix amb «{search}».</p>}
 
-        {exams.length > 0 && (
+        <div className="topic-view-row">
           <div className="seg topic-view" role="group" aria-label="Com vols veure els temes">
             <button className={!byExam ? 'on' : ''} onClick={() => setGrouping(false)} aria-pressed={!byExam}>
-              Tots
+              Per capítols
             </button>
             <button className={byExam ? 'on' : ''} onClick={() => setGrouping(true)} aria-pressed={byExam}>
               Per exàmens
             </button>
           </div>
-        )}
+          {!data.courseTitles && !organizing && (!byExam || exams.length > 0) && (
+            <button className="secondary-btn small-btn" onClick={() => setOrganizing(true)}>
+              Organitzar
+            </button>
+          )}
+        </div>
 
-        {byExam && exams.length > 0 ? (
+        {organizing ? (
+          <TopicOrganizer mode={byExam ? 'exams' : 'chapters'} courseId={course.id} topics={topics} cfg={chapterCfg} exams={exams} onDone={() => setOrganizing(false)} />
+        ) : byExam && exams.length === 0 ? (
+          <div className="card soft empty-exams">
+            <p>Encara no hi ha cap examen. Crea’n un i tria quins temes hi entren: després els podràs veure agrupats aquí.</p>
+            <button className="secondary-btn" onClick={() => go({ name: 'exam-edit' })}>
+              Afegir un examen
+            </button>
+          </div>
+        ) : byExam ? (
           <div className="exam-groups">
             {examGroups.map((g) => (
               <div key={g.id} className={`exam-group ${g.kind} ${groupOpen(g.id) ? 'open' : ''}`}>
@@ -542,7 +560,7 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
             ))}
           </div>
         ) : (
-          <TopicsByCourse topics={visibleTopics} titles={data.courseTitles} card={topicCard} />
+          <TopicsByCourse topics={visibleTopics} titles={data.courseTitles} card={topicCard} cfg={chapterCfg} />
         )}
       </section>
 
@@ -632,36 +650,34 @@ function WeekStrip() {
 }
 
 /** Llista de temes; a la pestanya General, separats per assignatura (els números es repeteixen). */
-function TopicsByCourse({ topics, titles, card }: { topics: CourseData['topics']; titles?: Record<string, string>; card: (t: CourseData['topics'][number]) => ReactNode }) {
-  if (!titles) return <ByChapter topics={topics} card={card} />
+function TopicsByCourse({ topics, titles, card, cfg }: { topics: CourseData['topics']; titles?: Record<string, string>; card: (t: CourseData['topics'][number]) => ReactNode; cfg: ChapterConfig }) {
+  if (!titles) return <ByChapter topics={topics} card={card} cfg={cfg} />
   const ids = [...new Set(topics.map((t) => t.courseId))]
   return (
     <>
       {ids.map((id) => (
         <div key={id} className="course-group">
           <h3 className="course-group-title">{titles[id] ?? ''}</h3>
-          <ByChapter topics={topics.filter((t) => t.courseId === id)} card={card} />
+          <ByChapter topics={topics.filter((t) => t.courseId === id)} card={card} cfg={EMPTY_CHAPTERS} />
         </div>
       ))}
     </>
   )
 }
 
-/** Capítol d'un tema si el número en porta ("2.1" → "2"); els temes numerats "1", "2"… no en tenen. */
-const chapterOf = (number: string) => (number.includes('.') ? number.split('.')[0] : null)
-
-/** Si els temes van per capítols (números «capítol.tema»), els separa amb un títol per capítol. */
-function ByChapter({ topics, card }: { topics: CourseData['topics']; card: (t: CourseData['topics'][number]) => ReactNode }) {
-  const chapters = [...new Set(topics.map((t) => chapterOf(t.number)))]
-  if (chapters.length < 2 && chapters[0] === null) return <div className="topic-grid">{topics.map(card)}</div>
+/** Temes agrupats per capítols (vegeu src/logic/chapters.ts). Sense capítols, una sola llista. */
+function ByChapter({ topics, card, cfg }: { topics: CourseData['topics']; card: (t: CourseData['topics'][number]) => ReactNode; cfg: ChapterConfig }) {
+  if (!hasChapters(topics, cfg)) return <div className="topic-grid">{topics.map(card)}</div>
   return (
     <>
-      {chapters.map((c) => (
-        <div key={c ?? '-'} className="chapter-group">
-          {c !== null && <h3 className="chapter-title">Capítol {c}</h3>}
-          <div className="topic-grid">{topics.filter((t) => chapterOf(t.number) === c).map(card)}</div>
-        </div>
-      ))}
+      {groupByChapter(topics, cfg)
+        .filter((g) => g.topics.length > 0)
+        .map((g) => (
+          <div key={g.key} className="chapter-group">
+            <h3 className="chapter-title">{g.name}</h3>
+            <div className="topic-grid">{g.topics.map(card)}</div>
+          </div>
+        ))}
     </>
   )
 }

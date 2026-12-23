@@ -5,14 +5,18 @@
 //  - «Vista» i «resposta» són estats diferents.
 //  - «Finalitzar» s'activa quan s'ha arribat a l'última pregunta.
 
+import { type Answer, toggle, hasAnswer } from './answers'
+
 export interface TestState {
   index: number
   maxVisited: number
-  answers: (number | null)[]
+  answers: Answer[]
 }
 
 export type TestAction =
   | { type: 'answer'; option: number }
+  /** Preguntes de caselles: marca o desmarca una opció. */
+  | { type: 'toggle'; option: number }
   | { type: 'goto'; index: number }
   | { type: 'next' }
   | { type: 'prev' }
@@ -27,6 +31,12 @@ export function testReducer(state: TestState, action: TestAction): TestState {
     case 'answer': {
       const answers = [...state.answers]
       answers[state.index] = action.option
+      return { ...state, answers }
+    }
+    case 'toggle': {
+      const answers = [...state.answers]
+      const next = toggle(answers[state.index], action.option)
+      answers[state.index] = next.length ? next : null
       return { ...state, answers }
     }
     case 'goto':
@@ -44,4 +54,4 @@ export function testReducer(state: TestState, action: TestAction): TestState {
 }
 
 export const canFinish = (s: TestState) => s.maxVisited === s.answers.length - 1
-export const unansweredCount = (s: TestState) => s.answers.filter((a) => a === null).length
+export const unansweredCount = (s: TestState) => s.answers.filter((a) => !hasAnswer(a)).length

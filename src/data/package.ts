@@ -99,6 +99,12 @@ export function validateContentPackage(
       errors.push(`${where}: calen com a mínim 2 opcions.`)
     else if (!Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex >= q.options.length)
       errors.push(`${where}: la resposta correcta no és vàlida.`)
+    else if (
+      q.correctIndexes !== undefined &&
+      (!Array.isArray(q.correctIndexes) || q.correctIndexes.length === 0 || q.correctIndexes[0] !== q.correctIndex ||
+        q.correctIndexes.some((i: unknown) => !Number.isInteger(i) || (i as number) < 0 || (i as number) >= q.options.length))
+    )
+      errors.push(`${where}: les respostes correctes (correctIndexes) no són vàlides.`)
     if (q.difficulty !== undefined && ![1, 2, 3, 4].includes(q.difficulty))
       errors.push(`${where}: la dificultat ha de ser 1, 2, 3 o 4.`)
     if (subtopicToTopic.get(q.subtopicId) !== q.topicId)

@@ -1,4 +1,5 @@
 import { useReducer, useState } from 'react'
+import { chosenSet, hasAnswer, isMulti } from '../logic/answers'
 import { saveFinishedTest } from '../data/sessions'
 import { canFinish, initialTestState, testReducer, unansweredCount } from '../logic/testState'
 import type { Navigate, PlannedTest } from '../nav'
@@ -59,18 +60,23 @@ export function TestRunner({ courseId, test, go }: { courseId: string; test: Pla
 
       <div key={state.index} className={`question-block ${dir}`}>
       <h2 className="question">{q.text}</h2>
+      {isMulti(q) && <p className="multi-hint">Marca totes les correctes: n’hi pot haver una o dues.</p>}
 
-      <div className="options">
-        {q.options.map((opt, i) => (
-          <button
-            key={i}
-            className={`option ${state.answers[state.index] === i ? 'selected' : ''}`}
-            onClick={() => dispatch({ type: 'answer', option: i })}
-          >
-            <span className="option-letter">{LETTERS[i]}</span>
-            <span className="option-text">{opt}</span>
-          </button>
-        ))}
+      <div className={`options ${isMulti(q) ? 'multi' : ''}`} role={isMulti(q) ? 'group' : undefined}>
+        {q.options.map((opt, i) => {
+          const on = chosenSet(state.answers[state.index]).includes(i)
+          return (
+            <button
+              key={i}
+              className={`option ${on ? 'selected' : ''}`}
+              aria-pressed={isMulti(q) ? on : undefined}
+              onClick={() => dispatch(isMulti(q) ? { type: 'toggle', option: i } : { type: 'answer', option: i })}
+            >
+              <span className="option-letter">{isMulti(q) ? (on ? '✓' : LETTERS[i]) : LETTERS[i]}</span>
+              <span className="option-text">{opt}</span>
+            </button>
+          )
+        })}
       </div>
       </div>
 
@@ -78,7 +84,7 @@ export function TestRunner({ courseId, test, go }: { courseId: string; test: Pla
       <nav className="q-index" aria-label="Índex de preguntes">
         {test.questions.map((_, i) => {
           const visited = i <= state.maxVisited
-          const answered = state.answers[i] !== null
+          const answered = hasAnswer(state.answers[i])
           return (
             <button
               key={i}

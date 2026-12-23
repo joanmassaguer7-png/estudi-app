@@ -1391,3 +1391,27 @@ h2 + .plain-list, h2 + .subtopic-list { margin-top: 12px; }
 /* Temes agrupats per capítols (números «capítol.tema») */
 .chapter-group + .chapter-group { margin-top: 10px; }
 .chapter-title { font-size: 0.95rem; font-weight: 800; color: var(--muted); margin: 12px 2px 8px; }
+
+/* Preguntes d'«una o dues correctes»: caselles */
+.multi-hint { margin: -6px 0 10px; font-size: 0.85rem; font-weight: 700; color: var(--pine-text); }
+.options.multi .option-letter { border-radius: 6px; }
+.options.multi .option.selected .option-letter { background: var(--pine); color: #fff; }
+.trial-done { margin-top: 12px; }
+
+/* Organitzar temes per capítols o per exàmens */
+.topic-view-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.topic-view-row .seg.topic-view { margin: 0; }
+.organizer-help { color: var(--muted); font-size: 0.9rem; margin: 0 0 10px; }
+.organizer-chapters { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 12px; }
+.organizer-chapter { display: flex; gap: 6px; align-items: center; }
+.organizer-chapter small { color: var(--muted); font-weight: 600; }
+.organizer-name { font: inherit; padding: 6px 10px; border-radius: 10px; border: 2px solid var(--pine); width: 13em; }
+.link-btn.danger { color: var(--red); }
+.organizer-list { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+.organizer-row { background: var(--surface); border-radius: var(--r-md); padding: 10px 12px; box-shadow: var(--lift); }
+.organizer-topic { display: flex; gap: 10px; align-items: center; font-weight: 700; line-height: 1.25; }
+.organizer-topic .topic-number { min-width: 36px; height: 32px; font-size: 0.95rem; }
+.organizer-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip { border: 2px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 0.82rem; font-weight: 700; }
+.chip.on { background: var(--pine); border-color: var(--pine); color: #fff; }
+.empty-exams p { margin-top: 0; }

@@ -44,6 +44,11 @@ export interface Question {
   text: string
   options: string[]
   correctIndex: number
+  /**
+   * Pregunta d'«una o dues correctes» (com als exàmens): índexs de totes les correctes, ordenats.
+   * Si hi és, es contesta amb caselles i `correctIndex` és el primer element.
+   */
+  correctIndexes?: number[]
   explanation?: string
   /** D'on surt la pregunta: apartat i cita del temari. */
   source?: string
@@ -65,7 +70,7 @@ export interface Attempt {
   concept?: string
   mode: StudyMode
   /** null = la pregunta s'ha vist però no s'ha respost. */
-  chosenIndex: number | null
+  chosenIndex: number | number[] | null
   correct: boolean
   date: string
 }
@@ -79,7 +84,7 @@ export interface TestSession {
   startedAt: string
   finishedAt: string
   questionIds: string[]
-  answers: (number | null)[]
+  answers: (number | number[] | null)[]
   correctCount: number
   total: number
   /** Còpia de les preguntes tal com eren: permet revisar el test encara que el banc s'hagi actualitzat. */
@@ -104,7 +109,7 @@ export interface QuestionReport {
   comment: string
   date: string
   /** Còpia de la pregunta tal com era quan es va marcar. */
-  question: Pick<Question, 'text' | 'options' | 'correctIndex' | 'subtopicId'>
+  question: Pick<Question, 'text' | 'options' | 'correctIndex' | 'correctIndexes' | 'subtopicId'>
 }
 
 /** Una pregunta d'un examen real, tal com la recorda o l'ha copiada la persona. */

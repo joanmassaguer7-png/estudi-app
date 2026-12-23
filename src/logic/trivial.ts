@@ -12,6 +12,7 @@
 // torns, en un ordre barrejat. Cada subtema que surt passa al final de la cua.
 
 import type { Question } from '../data/types'
+import { type Answer, isRight } from './answers'
 import { shuffle, type Rng } from './select'
 
 export const HITS_TO_COMPLETE = 2
@@ -25,7 +26,7 @@ export interface TrivialState {
   /** Ordre de torns dels subtemes pendents. */
   queue: string[]
   current: string | null
-  history: { questionId: string; subtopicId: string; chosenIndex: number; correct: boolean }[]
+  history: { questionId: string; subtopicId: string; chosenIndex: Answer; correct: boolean }[]
   status: 'playing' | 'won' | 'lost'
 }
 
@@ -83,9 +84,9 @@ export function nextTurn(state: TrivialState): TrivialState {
 }
 
 /** Registra la resposta a la pregunta actual (sense passar encara a la següent). */
-export function answerTrivial(state: TrivialState, question: Question, chosenIndex: number): TrivialState {
+export function answerTrivial(state: TrivialState, question: Question, chosenIndex: Answer): TrivialState {
   if (state.status !== 'playing' || state.current !== question.id) return state
-  const correct = chosenIndex === question.correctIndex
+  const correct = isRight(question, chosenIndex)
   const sub = question.subtopicId
   return {
     ...state,
