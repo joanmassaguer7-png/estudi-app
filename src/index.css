@@ -1423,11 +1423,21 @@ h2 + .plain-list, h2 + .subtopic-list { margin-top: 12px; }
 [data-theme='dark'] .fig-region { fill: var(--tone, #d9d0bd); stroke: #3a3328; }
 .fig-region:hover { fill: #f6dfa6; }
 .fig-detail { fill: none; stroke: #6b5f47; stroke-width: 0.9; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; pointer-events: none; }
+.figure-pick.line .fig-region { stroke: none; fill: #fffdf8; }
+.figure-pick.line .fig-region:hover { fill: #f6dfa6; }
+.figure-pick.line .fig-region.on { fill: var(--pine); }
+.figure-pick.line .fig-region.right { fill: #4caf6e; }
+.figure-pick.line .fig-region.wrong { fill: #e5484d; }
+.figure-pick.line .fig-detail { stroke: #262320; stroke-width: 0.9px; opacity: 1; vector-effect: non-scaling-stroke; }
+.fig-under { fill: none; stroke: #b3aea4; stroke-width: 0.7px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.fig-outline { fill: none; stroke: #d3ccbf; stroke-width: 0.8px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.fig-credit { display: block; font-size: 10px; color: var(--muted, #7a7a7a); text-align: right; margin-top: 2px; }
+[data-theme='dark'] .figure-pick.line svg { background: #f6f3ec; border-radius: 10px; }
 .fig-detail.fine { stroke-width: 0.6; opacity: 0.4; }
 .fig-region.on { fill: var(--pine); stroke: var(--pine-text); }
 .fig-region.right { fill: #4caf6e; stroke: #1f6b3a; }
 .fig-region.wrong { fill: #e5484d; stroke: #8d1c20; }
-@media (hover: none) { .fig-region:hover { fill: var(--tone, #ece3cf); } .fig-region.on:hover { fill: var(--pine); } }
+@media (hover: none) { .figure-pick.line .fig-region:hover { fill: #fffdf8; } .figure-pick.line .fig-region.on:hover { fill: var(--pine); } .figure-pick.line .fig-region.right:hover { fill: #4caf6e; } .figure-pick.line .fig-region.wrong:hover { fill: #e5484d; } .fig-region:hover { fill: var(--tone, #ece3cf); } .fig-region.on:hover { fill: var(--pine); } }
 .figure-pick figcaption { margin-top: 8px; font-size: 0.88rem; font-weight: 700; }
 .fig-key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; }
 .fig-key.right { background: #4caf6e; }

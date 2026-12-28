@@ -1,6 +1,6 @@
 """Genera els dibuixos originals de les preguntes de «toca a la imatge».
 
-Ús: python3 scripts/figures.py  →  escriu src/figures/figures.json
+Ús: python3 scripts/figures.py  →  escriu src/figures/figures.json (els esquelets del gos i del gat surten de scripts/esquelets.py)
 Cada figura té un viewBox, unes regions (id, nom, camí SVG i color de base opcional) i traços de detall
 (`detail`, `fine`) que no es poden tocar: relleus, forats i textura.
 Els ids de les regions no poden canviar: les preguntes guarden l'id de cada opció (`regions`).
@@ -452,8 +452,6 @@ def fig(title, vb, data, front=()):
     return {'title': title, 'viewBox': vb, 'regions': last_first(regs, front), 'detail': det, 'fine': fine}
 
 FIGS = {
-    'esquelet-gos': fig('Esquelet del gos (vista lateral)', '30 80 760 450', skeleton(DOG)),
-    'esquelet-gat': fig('Esquelet del gat (vista lateral)', '60 70 730 460', skeleton(CAT)),
     'os-llarg': fig('Os llarg (vista externa)', '20 0 260 600', long_bone_external(), ['cartilag', 'forat']),
     'os-llarg-tall': fig('Os llarg (tall longitudinal)', '20 0 260 600', long_bone_section(), ['cartilag']),
 }

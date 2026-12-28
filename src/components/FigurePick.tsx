@@ -19,8 +19,10 @@ export function FigurePick({ q, chosen, onPick, reveal = false, disabled = false
   const viewBox = (q.figureView && fig.views[q.figureView]) || fig.viewBox
   const optionOf = (regionId: string) => q.regions!.indexOf(regionId)
   return (
-    <figure className="figure-pick">
+    <figure className={`figure-pick ${fig.style ?? ''}`}>
       <svg viewBox={viewBox} role="group" aria-label={fig.title}>
+        {fig.outline && <path d={fig.outline} className="fig-outline" />}
+        {fig.under && <path d={fig.under} className="fig-under" />}
         {fig.regions.map((r) => {
           const i = optionOf(r.id)
           const cls = reveal
@@ -36,6 +38,7 @@ export function FigurePick({ q, chosen, onPick, reveal = false, disabled = false
             <path
               key={r.id}
               d={r.d}
+              fillRule="evenodd"
               className={`fig-region ${cls}`}
               style={r.tone ? ({ '--tone': r.tone } as React.CSSProperties) : undefined}
               onClick={() => !disabled && i >= 0 && onPick?.(i)}
@@ -49,6 +52,7 @@ export function FigurePick({ q, chosen, onPick, reveal = false, disabled = false
         {fig.detail && <path d={fig.detail} className="fig-detail" />}
         {fig.fine && <path d={fig.fine} className="fig-detail fine" />}
       </svg>
+      {fig.credit && <small className="fig-credit">{fig.credit}</small>}
       {reveal && (
         <figcaption>
           <span className="fig-key right" /> {q.options[q.correctIndex]}
