@@ -49,6 +49,13 @@ export interface Question {
    * Si hi és, es contesta amb caselles i `correctIndex` és el primer element.
    */
   correctIndexes?: number[]
+  /**
+   * Pregunta de «toca a la imatge»: id del dibuix (src/figures) i, per a cada opció, l'id de la seva regió.
+   * `figureView` amplia una part del dibuix (p. ex. «toracic»). Sense el dibuix, es mostren les opcions de text.
+   */
+  figure?: string
+  figureView?: string
+  regions?: string[]
   explanation?: string
   /** D'on surt la pregunta: apartat i cita del temari. */
   source?: string

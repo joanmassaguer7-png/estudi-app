@@ -1415,3 +1415,19 @@ h2 + .plain-list, h2 + .subtopic-list { margin-top: 12px; }
 .chip { border: 2px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 0.82rem; font-weight: 700; }
 .chip.on { background: var(--pine); border-color: var(--pine); color: #fff; }
 .empty-exams p { margin-top: 0; }
+
+/* Preguntes de «toca a la imatge» */
+.figure-pick { margin: 4px 0 14px; background: var(--surface); border-radius: var(--r-md); padding: 10px; box-shadow: var(--lift); }
+.figure-pick svg { width: 100%; height: auto; max-height: 50vh; display: block; margin: 0 auto; touch-action: manipulation; }
+.fig-region { fill: #efe8d8; stroke: #6f6550; stroke-width: 1.2; cursor: pointer; transition: fill 0.15s; }
+[data-theme='dark'] .fig-region { fill: #d9d0bd; stroke: #403a2e; }
+.fig-region:hover { fill: #f6dfa6; }
+.fig-region.on { fill: var(--pine); stroke: var(--pine-text); }
+.fig-region.right { fill: #4caf6e; stroke: #1f6b3a; }
+.fig-region.wrong { fill: #e5484d; stroke: #8d1c20; }
+@media (hover: none) { .fig-region:hover { fill: #efe8d8; } .fig-region.on:hover { fill: var(--pine); } }
+.figure-pick figcaption { margin-top: 8px; font-size: 0.88rem; font-weight: 700; }
+.fig-key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; }
+.fig-key.right { background: #4caf6e; }
+.fig-key.wrong { background: #e5484d; }
+.figure-hint { margin: -6px 0 10px; font-size: 0.85rem; font-weight: 700; color: var(--pine-text); }

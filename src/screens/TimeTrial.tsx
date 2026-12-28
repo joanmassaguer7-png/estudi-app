@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { FigurePick, isFigure } from '../components/FigurePick'
 import { type Answer, isMulti, toggle } from '../logic/answers'
 import { saveFinishedTest } from '../data/sessions'
 import { formatTime, TRIAL_SECONDS } from '../logic/select'
@@ -90,7 +91,8 @@ export function TimeTrial({ courseId, test, go }: { courseId: string; test: Plan
       <div key={index} className="question-block fwd">
         <h2 className="question">{q.text}</h2>
         {isMulti(q) && <p className="multi-hint">Marca totes les correctes (una o dues) i toca «Fet».</p>}
-        <div className={`options ${isMulti(q) ? 'multi' : ''}`}>
+        {isFigure(q) && <FigurePick q={q} chosen={typeof chosen === 'number' && chosen >= 0 ? chosen : null} onPick={(i) => answer(i)} disabled={chosen !== null} />}
+        <div className={`options ${isMulti(q) ? 'multi' : ''}`} hidden={isFigure(q)}>
           {q.options.map((opt, i) => {
             const on = isMulti(q) ? picked.includes(i) : chosen === i
             return (

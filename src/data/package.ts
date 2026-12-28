@@ -105,6 +105,8 @@ export function validateContentPackage(
         q.correctIndexes.some((i: unknown) => !Number.isInteger(i) || (i as number) < 0 || (i as number) >= q.options.length))
     )
       errors.push(`${where}: les respostes correctes (correctIndexes) no són vàlides.`)
+    else if (q.figure !== undefined && (typeof q.figure !== 'string' || !Array.isArray(q.regions) || q.regions.length !== q.options.length || !q.regions.every(isStr)))
+      errors.push(`${where}: les regions de la imatge no coincideixen amb les opcions.`)
     if (q.difficulty !== undefined && ![1, 2, 3, 4].includes(q.difficulty))
       errors.push(`${where}: la dificultat ha de ser 1, 2, 3 o 4.`)
     if (subtopicToTopic.get(q.subtopicId) !== q.topicId)

@@ -1,4 +1,5 @@
 import { useReducer, useState } from 'react'
+import { FigurePick, isFigure } from '../components/FigurePick'
 import { chosenSet, hasAnswer, isMulti } from '../logic/answers'
 import { saveFinishedTest } from '../data/sessions'
 import { canFinish, initialTestState, testReducer, unansweredCount } from '../logic/testState'
@@ -61,7 +62,11 @@ export function TestRunner({ courseId, test, go }: { courseId: string; test: Pla
       <div key={state.index} className={`question-block ${dir}`}>
       <h2 className="question">{q.text}</h2>
       {isMulti(q) && <p className="multi-hint">Marca totes les correctes: n’hi pot haver una o dues.</p>}
+      {isFigure(q) && <p className="figure-hint">Toca-ho a la imatge.</p>}
 
+      {isFigure(q) ? (
+        <FigurePick q={q} chosen={typeof state.answers[state.index] === 'number' ? (state.answers[state.index] as number) : null} onPick={(i) => dispatch({ type: 'answer', option: i })} />
+      ) : (
       <div className={`options ${isMulti(q) ? 'multi' : ''}`} role={isMulti(q) ? 'group' : undefined}>
         {q.options.map((opt, i) => {
           const on = chosenSet(state.answers[state.index]).includes(i)
@@ -78,6 +83,7 @@ export function TestRunner({ courseId, test, go }: { courseId: string; test: Pla
           )
         })}
       </div>
+      )}
       </div>
 
       {/* Índex: número = visitada, ? = encara no vista. Només es pot saltar a les visitades. */}

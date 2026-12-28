@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { FigurePick, isFigure } from '../components/FigurePick'
 import { type Answer, chosenSet, correctSet, isMulti, isRight, toggle } from '../logic/answers'
 import { SKIN } from '../skins'
 import type { CourseData } from '../data/hooks'
@@ -191,7 +192,10 @@ export function TrivialGame({ data, topicId, go }: { data: CourseData; topicId: 
           <p className="trivial-sub">{subtopics.find((s) => s.id === q.subtopicId)?.title}</p>
           <h2 className="question">{q.text}</h2>
           {isMulti(q) && !answered && <p className="multi-hint">Marca totes les correctes: n’hi pot haver una o dues.</p>}
-          <div className={`options ${isMulti(q) ? 'multi' : ''}`}>
+          {isFigure(q) && (
+            <FigurePick q={q} chosen={typeof chosen === 'number' ? chosen : null} onPick={(i) => choose(i)} reveal={answered} disabled={answered} />
+          )}
+          <div className={`options ${isMulti(q) ? 'multi' : ''}`} hidden={isFigure(q)}>
             {q.options.map((opt, i) => {
               let cls = ''
               if (answered) {

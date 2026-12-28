@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { FigurePick, isFigure } from '../components/FigurePick'
 import { chosenSet, correctSet, hasAnswer, isMulti, isRight } from '../logic/answers'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { mascotFor } from '../data/mascots'
@@ -158,7 +159,8 @@ export function Review({ sessionId, onlyErrors, go }: { sessionId: string; onlyE
               </span>
             </h3>
             {q.difficulty && <span className={`difficulty d${q.difficulty}`}>{DIFFICULTY[q.difficulty]}</span>}
-            <ul className="review-options">
+            {isFigure(q) && <FigurePick q={q} chosen={typeof chosen === 'number' ? chosen : null} reveal />}
+            {!isFigure(q) && <ul className="review-options">
               {q.options.map((opt, j) => (
                 <li
                   key={j}
@@ -170,7 +172,7 @@ export function Review({ sessionId, onlyErrors, go }: { sessionId: string; onlyE
                   {mine.includes(j) && !right.includes(j) && <em>{isMulti(q) ? 'La vas marcar' : 'La teva resposta'}</em>}
                 </li>
               ))}
-            </ul>
+            </ul>}
             {isMulti(q) && <p className="muted">{right.length === 1 ? 'Tenia una resposta correcta.' : `Tenia ${right.length} respostes correctes.`}</p>}
             {!hasAnswer(chosen) && <p className="muted">No la vas respondre.</p>}
             {q.explanation && <p className="explanation">{q.explanation}</p>}
