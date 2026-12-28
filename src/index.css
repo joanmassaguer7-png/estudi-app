@@ -1444,4 +1444,3 @@ h2 + .plain-list, h2 + .subtopic-list { margin-top: 12px; }
 .fig-key.wrong { background: #e5484d; }
 .figure-hint { margin: -6px 0 10px; font-size: 0.85rem; font-weight: 700; color: var(--pine-text); }
 
-.figures-entry { margin-bottom: 10px; }

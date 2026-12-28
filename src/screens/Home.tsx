@@ -36,7 +36,7 @@ import type { Navigate } from '../nav'
 import type { Exam } from '../data/types'
 import { EMPTY_CHAPTERS, chaptersKey, groupByChapter, hasChapters, type ChapterConfig } from '../logic/chapters'
 import { TopicOrganizer } from '../components/TopicOrganizer'
-import { AlertIcon, BoltIcon, ChartIcon, CrownIcon, ExamIcon, GamepadIcon, GearIcon, StackIcon, StopwatchIcon, BoneIcon, MoonIcon, PawIcon, RepeatIcon, SearchIcon, SunIcon } from '../components/icons'
+import { AlertIcon, BoltIcon, ChartIcon, CrownIcon, ExamIcon, GamepadIcon, GearIcon, StackIcon, StopwatchIcon, MoonIcon, PawIcon, RepeatIcon, SearchIcon, SunIcon } from '../components/icons'
 import { setTheme, useTheme } from '../theme'
 import { BirthdayParty } from '../components/BirthdayParty'
 import { BIRTHDAY_SEEN_KEY, isBirthday } from '../data/birthday'
@@ -216,21 +216,6 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
         mode: 'extra',
         title: 'Extra difícil',
         description: 'Preguntes pensades per posar-te a prova: casos pràctics, matisos i trampes habituals. Ideal quan ja domines el temari.',
-        questions: qs,
-      },
-    })
-  }
-
-  // TEMPORAL: per provar les preguntes de «toca a la imatge». Treure quan ja estiguin revisades.
-  const figureQuestions = [...questions, ...data.extraQuestions].filter((q) => !!q.figure)
-  function startFigures() {
-    const qs = [...figureQuestions].sort(() => Math.random() - 0.5).slice(0, 15)
-    go({
-      name: 'pretest',
-      test: {
-        mode: 'tema',
-        title: 'Preguntes gràfiques (prova)',
-        description: `${qs.length} preguntes de «toca a la imatge» triades a l’atzar entre les ${figureQuestions.length} que hi ha. És un apartat de prova: si algun dibuix o pregunta no et convenç, marca-la amb «Revisar pregunta» a la revisió.`,
         questions: qs,
       },
     })
@@ -492,16 +477,6 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
           <span className="mode-sub">{extraAvailable === 0 ? 'Sense preguntes' : `${Math.min(EXTRA_TEST_SIZE, extraAvailable)} preguntes`}</span>
         </button>
       </div>
-
-      {figureQuestions.length > 0 && (
-        <button className="exams-entry figures-entry" onClick={startFigures}>
-          <BoneIcon size={26} />
-          <span>
-            <strong>Preguntes gràfiques (prova)</strong>
-            <small>{Math.min(15, figureQuestions.length)} preguntes a l’atzar de tocar l’os a la imatge</small>
-          </span>
-        </button>
-      )}
 
       <button className="exams-entry" onClick={() => go({ name: 'exams' })}>
         <ExamIcon size={26} />
