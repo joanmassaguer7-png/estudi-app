@@ -127,3 +127,9 @@ export const StackIcon = ({ size = 24, className }: P) => (
     <path d="M3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5" />
   </svg>
 )
+
+export const BoneIcon = ({ size = 24, className }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+    <path d="M6.6 3.6a2.6 2.6 0 0 0-2.4 3.6 2.6 2.6 0 1 0 3.3 3.4l5.9 5.9a2.6 2.6 0 1 0 3.4 3.3 2.6 2.6 0 1 0 3.6-2.4 2.6 2.6 0 0 0-3.4-3.3L11.1 8.2a2.6 2.6 0 0 0-3.3-3.4 2.6 2.6 0 0 0-1.2-1.2z" />
+  </svg>
+)

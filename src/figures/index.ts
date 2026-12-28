@@ -5,11 +5,16 @@ export interface FigureRegion {
   id: string
   label: string
   d: string
+  /** Color de base de la regió (p. ex. la medul·la groga o el cartílag blavós) */
+  tone?: string
 }
 export interface Figure {
   title: string
   viewBox: string
   regions: FigureRegion[]
+  /** Traços de detall (no es poden tocar): relleus, forats, textura */
+  detail?: string
+  fine?: string
   /** Enquadraments (viewBox) per ampliar una part: cap, membre toràcic, membre pelvià… */
   views: Record<string, string>
 }

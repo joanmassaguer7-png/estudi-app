@@ -1,3 +1,4 @@
+import type React from 'react'
 import { figureOf } from '../figures'
 import type { Question } from '../data/types'
 
@@ -36,6 +37,7 @@ export function FigurePick({ q, chosen, onPick, reveal = false, disabled = false
               key={r.id}
               d={r.d}
               className={`fig-region ${cls}`}
+              style={r.tone ? ({ '--tone': r.tone } as React.CSSProperties) : undefined}
               onClick={() => !disabled && i >= 0 && onPick?.(i)}
               role={onPick && !disabled ? 'button' : undefined}
               aria-label={reveal ? r.label : undefined}
@@ -44,6 +46,8 @@ export function FigurePick({ q, chosen, onPick, reveal = false, disabled = false
             </path>
           )
         })}
+        {fig.detail && <path d={fig.detail} className="fig-detail" />}
+        {fig.fine && <path d={fig.fine} className="fig-detail fine" />}
       </svg>
       {reveal && (
         <figcaption>
