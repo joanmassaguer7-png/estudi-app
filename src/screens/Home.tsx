@@ -224,13 +224,13 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
   // TEMPORAL: per provar les preguntes de «toca a la imatge». Treure quan ja estiguin revisades.
   const figureQuestions = [...questions, ...data.extraQuestions].filter((q) => !!q.figure)
   function startFigures() {
-    const qs = [...figureQuestions].sort(() => Math.random() - 0.5)
+    const qs = [...figureQuestions].sort(() => Math.random() - 0.5).slice(0, 15)
     go({
       name: 'pretest',
       test: {
         mode: 'tema',
         title: 'Preguntes gràfiques (prova)',
-        description: `Totes les preguntes de «toca a la imatge» (${qs.length}), barrejades. És un apartat de prova: si algun dibuix o pregunta no et convenç, marca-la amb «Revisar pregunta» a la revisió.`,
+        description: `${qs.length} preguntes de «toca a la imatge» triades a l’atzar entre les ${figureQuestions.length} que hi ha. És un apartat de prova: si algun dibuix o pregunta no et convenç, marca-la amb «Revisar pregunta» a la revisió.`,
         questions: qs,
       },
     })
@@ -498,7 +498,7 @@ export function Home({ data, go }: { data: CourseData; go: Navigate }) {
           <BoneIcon size={26} />
           <span>
             <strong>Preguntes gràfiques (prova)</strong>
-            <small>{figureQuestions.length} preguntes de tocar l’os a la imatge</small>
+            <small>{Math.min(15, figureQuestions.length)} preguntes a l’atzar de tocar l’os a la imatge</small>
           </span>
         </button>
       )}

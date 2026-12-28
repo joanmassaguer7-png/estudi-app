@@ -8,7 +8,7 @@
 
 importScripts('./skin-sw.js')
 const SKIN = self.SKIN_SW
-const VERSION = 'v29'
+const VERSION = 'v30'
 
 // Com parla del personatge del dia; cada aspecte ho pot canviar a skin-sw.js (`texts`).
 const art = (m) => `${m.female ? 'La' : 'En'} ${m.name}`
