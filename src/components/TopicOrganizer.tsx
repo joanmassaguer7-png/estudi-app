@@ -97,9 +97,11 @@ export function TopicOrganizer({ mode, courseId, topics, cfg, exams, onDone }: {
         ))}
       </ul>
 
-      <button className="primary-btn wide" onClick={onDone}>
-        Fet
-      </button>
+      <div className="dock">
+        <button className="primary-btn wide" onClick={onDone}>
+          Fet
+        </button>
+      </div>
     </div>
   )
 }

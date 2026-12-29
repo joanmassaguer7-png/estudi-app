@@ -218,9 +218,11 @@ export function TrivialGame({ data, topicId, go }: { data: CourseData; topicId: 
             })}
           </div>
           {isMulti(q) && !answered && (
-            <button className="primary-btn wide" disabled={picked.length === 0} onClick={() => choose(picked)}>
-              Comprovar
-            </button>
+            <div className="dock">
+              <button className="primary-btn wide" disabled={picked.length === 0} onClick={() => choose(picked)}>
+                Comprovar
+              </button>
+            </div>
           )}
 
           {answered && (
@@ -242,7 +244,11 @@ export function TrivialGame({ data, topicId, go }: { data: CourseData; topicId: 
                 )}
               </div>
               {q.explanation && <p>{q.explanation}</p>}
-              <button className="primary-btn" onClick={advance} autoFocus>
+            </div>
+          )}
+          {answered && (
+            <div className="dock">
+              <button className="primary-btn wide" onClick={advance} autoFocus>
                 Continuar
               </button>
             </div>

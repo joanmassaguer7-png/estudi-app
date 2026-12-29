@@ -70,7 +70,7 @@ export function Summary({ data, sessionId, celebrate = false, go }: { data: Cour
         ))}
       </ul>
 
-      <div className="button-stack">
+      <div className="button-stack dock">
         <button
           className="primary-btn"
           disabled={s.correctCount === s.total}

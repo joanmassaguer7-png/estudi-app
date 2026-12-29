@@ -312,10 +312,12 @@ export function ExamEdit({ examId, data, go }: { examId?: string; data: CourseDa
         </>
       )}
 
-      <button className="primary-btn wide-btn save-exam" disabled={!canSave} onClick={save}>
-        {examId ? 'Desar els canvis' : 'Desar l’examen'}
-      </button>
-      {!exam.title.trim() && <p className="muted small center">Posa-li un nom per poder-lo desar.</p>}
+      <div className="dock">
+        {!exam.title.trim() && <p className="muted small center">Posa-li un nom per poder-lo desar.</p>}
+        <button className="primary-btn wide-btn save-exam" disabled={!canSave} onClick={save}>
+          {examId ? 'Desar els canvis' : 'Desar l’examen'}
+        </button>
+      </div>
     </div>
   )
 }

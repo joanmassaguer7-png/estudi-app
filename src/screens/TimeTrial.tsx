@@ -110,9 +110,11 @@ export function TimeTrial({ courseId, test, go }: { courseId: string; test: Plan
           })}
         </div>
         {isMulti(q) && (
-          <button className="primary-btn wide trial-done" disabled={picked.length === 0 || chosen !== null} onClick={() => answer(picked)}>
-            Fet
-          </button>
+          <div className="dock">
+            <button className="primary-btn wide trial-done" disabled={picked.length === 0 || chosen !== null} onClick={() => answer(picked)}>
+              Fet
+            </button>
+          </div>
         )}
       </div>
 

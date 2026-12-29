@@ -50,9 +50,11 @@ export function PreTest({ data, test, go }: { data: CourseData; test: PlannedTes
       </div>
       )}
 
-      <button className="primary-btn wide" onClick={() => go({ name: 'test', test })}>
-        Començar
-      </button>
+      <div className="dock">
+        <button className="primary-btn wide" onClick={() => go({ name: 'test', test })}>
+          Començar
+        </button>
+      </div>
     </div>
   )
 }
